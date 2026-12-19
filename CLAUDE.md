@@ -36,7 +36,7 @@ Ayrıntılar `docs/PLAN.md` bölüm 10'da. Kısaca:
 3. Küçük commit'ler at (İngilizce, conventional commits). Her commit'ten önce `pnpm lint && pnpm typecheck && pnpm test`.
 4. Push et ve PR aç: `gh pr create --fill` ya da açıklamalı. Gövdede: ne yapıldı, nasıl test edildi, `Closes #N`.
 5. CI'yi bekle: `gh pr checks --watch`. Kırmızıysa düzelt, yeşil olmadan bitti deme.
-6. **PR'ı asla kendin birleştirme.** Kullanıcı molada inceleyip birleştirir.
+6. **PR'ı sadece kullanıcı o mesajda açıkça "birleştir" / "merge" dediğinde birleştir. Birleştirdikten sonra `main`'e geç, pull et, dalı sil ve sıradaki Issue'nun planını sun.** Aksi halde PR'ı birleştirme, kullanıcı molada inceler.
 7. `main`'e asla doğrudan push etme. `git push --force` kullanma.
 8. Yeni bir hata ya da fikir çıkarsa koda gömme. `gh issue create` ile not al ve PR açıklamasında belirt.
 
