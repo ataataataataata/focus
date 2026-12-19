@@ -1,4 +1,4 @@
-# Odak — Tasarım Dokümanı
+# Focus — Tasarım Dokümanı
 
 > Ürün kararları `docs/PLAN.md` içinde. Bu doküman nasıl **görüneceğini** ve **hissettireceğini** anlatır.
 > Burada olmayan bir renk, boyut ya da animasyon kullanılmaz. Gerekirse önce buraya eklenir.
@@ -18,10 +18,11 @@
 ## 2. Dil ve metin kuralları
 
 - Kısa. Etiketler 1–3 kelime, talimatlar tek cümle.
-- Süre biçimi: 1 saatten azsa `42 dk`, fazlaysa `3 sa 40 dk`. Sayaçta `42:17` ya da `1:42:17`.
-- Tarih biçimi: `17 Aralık 2026`, kısa hali `17 Ara`.
-- Büyük harf yalnızca cümle başında. BÜYÜK HARFLE YAZILMIŞ başlık yok.
-- Bütün metinler i18n anahtarı ile yazılır (`tr` / `en`).
+- **Arayüz dili İngilizce** (K36). Aşağıdaki tablonun sadece **English** sütunu kullanılır. Türkçe sütun ve çizimlerdeki Türkçe etiketler sadece anlaşılsın diye var.
+- Süre biçimi: 1 saatten azsa `42m`, fazlaysa `3h 40m`. Sayaçta `42:17` ya da `1:42:17`.
+- Tarih biçimi: `Dec 17, 2026`, kısa hali `Dec 17`. Ay başlığı `December 2026`. Saat 24 saatlik: `14:05`. Hafta pazartesi başlar.
+- Cümle düzeni (sentence case): Sadece ilk kelime büyük harfle (`Today's sessions`, `Close tab`). BÜYÜK HARFLE YAZILMIŞ başlık yok.
+- Bütün metinler `apps/web/src/strings.ts` içinde toplanır, bileşenlere gömülmez.
 
 **Temel metinler**
 
@@ -45,6 +46,25 @@
 | Buraya al | Bu sekmeye al | Use this tab |
 | Bugünün turları | Bugünün turları | Today's sessions |
 | Ayar kilidi | Çalışırken değiştirilemez | Locked while a session is running |
+| Gezinme | Ana sayfa · Geçmiş · Ayarlar | Home · History · Settings |
+| Eklenti bağlı | bağlı | connected |
+| Bu yıl | Bu yıl 412 sa · 187 aktif gün | This year 412h · 187 active days |
+| En uzun seri | En uzun 34 | Longest 34 |
+| Aylar | Aylar | Months |
+| Ay satırı | Aralık 2026 · 62 sa 10 dk · 24 gün · ort. 2 sa 00 dk | December 2026 · 62h 10m · 24 days · 2h 00m/day |
+| Isı haritası açıklaması | Az ▪▪▪▪▪ Çok | Less ▪▪▪▪▪ More |
+| Isı haritası ipucu | 17 Aralık 2026 · 3 sa 40 dk · 6 tur | Dec 17, 2026 · 3h 40m · 6 sessions |
+| Son 12 hafta | Son 12 hafta · Tümü → | Last 12 weeks · View all → |
+| Durdur onayı | Durdurmak için tekrar bas | Press again to stop |
+| Dikkat dağıtıcılar ayarı | Dikkat dağıtıcılar | Distracting sites |
+| Site ekle | Site ekle | Add site |
+| Varsayılanlara dön | Varsayılanlara dön | Reset to defaults |
+| Dışa aktar | Dışa aktar (JSON) | Export (JSON) |
+| Kaydedildi | Kaydedildi | Saved |
+| Sıkılık profilleri | Hafif · Dengeli · Sert | Light · Balanced · Strict |
+| Sıkılık ayarı | Sıkılık | Strictness |
+| Profil açıklaması | Uyarı 20 sn · Ceza son 25 dk | 20s warning · last 25 min removed |
+| Modlar | Serbest · Pomodoro | Free · Pomodoro |
 
 ---
 
@@ -75,7 +95,7 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 ### Tipografi
 - **Arayüz:** Inter (400, 500, 600)
 - **Rakamlar:** JetBrains Mono (200 sayaç, 400 diğer rakamlar), her zaman `font-variant-numeric: tabular-nums`. Rakamlar değişirken genişlik oynamaz.
-- Fontlar siteyle birlikte sunulur (woff2, Latin + Latin Extended, Türkçe karakterler dahil).
+- Fontlar siteyle birlikte sunulur (woff2, Latin + Latin Extended).
 
 | Token | Boyut / satır | Kullanım |
 |---|---|---|
@@ -117,11 +137,13 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 
 ## 5. Ekranlar
 
+> Çizimlerdeki etiketler anlaşılsın diye Türkçe. Gerçek metinler bölüm 2'deki tablonun **English** sütunundan gelir.
+
 ### 5.1 Ana sayfa (boşta)
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Odak            Ana sayfa · Geçmiş · Ayarlar          ● bağlı │
+│ Focus             Home · History · Settings       ● connected │
 ├──────────────────────────────────────────────────────────────┤
 │                                                              │
 │   Bugün                                             🔥 12    │
@@ -274,7 +296,7 @@ Geçmiş
 
 320 × 200 px, aynı tokenlar:
 ```
-Odak                         v1.0.0
+Focus                        v1.0.0
 ● Siteye bağlı
 Durum: Çalışıyor · 1:42:17
 Gizli pencere izni: Yok  (Nasıl açılır?)
@@ -286,10 +308,10 @@ Gizli pencere izni: Yok  (Nasıl açılır?)
 
 | Durum | Başlık | Favicon |
 |---|---|---|
-| Boşta | `Odak` | Gri halka |
-| Çalışıyor | `1:42:17 · Odak` | Yeşil dolu daire |
-| Mola | `Mola 4:12 · Odak` | Gri dolu daire |
-| Mola bitti (bekliyor) | `● Başlat · Odak` | Yeşil halka |
+| Boşta | `Focus` | Gri halka |
+| Çalışıyor | `1:42:17 · Focus` | Yeşil dolu daire |
+| Mola | `Break 4:12 · Focus` | Gri dolu daire |
+| Mola bitti (bekliyor) | `● Start · Focus` | Yeşil halka |
 
 - Başlık her saniye güncellenir (arka planda tarayıcı yavaşlatsa da zaman damgasından doğru hesaplanır).
 - Favicon 32 × 32 canvas ile çizilir, sadece durum değişince güncellenir.
@@ -308,7 +330,7 @@ Her etkileşimli bileşen için: normal, hover, basılı, klavye odağı, devre 
 ## 8. Erişilebilirlik
 - Bütün işlemler klavyeyle yapılabilir. Tab sırası görsel sırayla aynıdır.
 - Sayaç ekran okuyucuya her saniye değil, **dakikada bir** okunur (`aria-live="polite"`, ayrı gizli öğe).
-- Isı haritası hücrelerinde `aria-label="17 Aralık 2026, 3 saat 40 dakika"`.
+- Isı haritası hücrelerinde `aria-label="December 17, 2026, 3 hours 40 minutes"`.
 - Uyarı perdesi `role="alertdialog"`, açılınca odak "Sekmeyi kapat" butonuna gider.
 - Dokunma hedefleri en az 44 × 44 px.
 
