@@ -25,6 +25,7 @@ describe('design tokens (DESIGN section 3)', () => {
     ['accent', '#39d353'],
     ['danger', '#ff4d4f'],
     ['warn', '#f5a524'],
+    ['pause', '#e0a000'],
     ['heat-0', '#161b22'],
     ['heat-1', '#0e4429'],
     ['heat-2', '#006d32'],
@@ -70,4 +71,37 @@ describe('typography', () => {
     expect(tokens).not.toContain('--text-timer-home');
     expect(css).toMatch(/@utility tabular\s*{[^}]*font-variant-numeric:\s*tabular-nums/);
   });
+});
+
+describe('timer size and contrast', () => {
+  it('scales with the screen, thin and tight', () => {
+    expect(tokens).toContain('--text-timer: clamp(96px, 22vw, 360px);');
+    expect(tokens).toContain('--text-timer--font-weight: 200;');
+    expect(tokens).toContain('--text-timer--letter-spacing: -0.03em;');
+  });
+
+  // WCAG relative luminance contrast against the black background (DESIGN section 3).
+  const channel = (c: number) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    return (
+      0.2126 * channel((n >> 16) & 255) +
+      0.7152 * channel((n >> 8) & 255) +
+      0.0722 * channel(n & 255)
+    );
+  };
+  const contrastOnBlack = (hex: string) => (luminance(hex) + 0.05) / 0.05;
+  const color = (name: string) => tokens.match(new RegExp(`--color-${name}: (#[0-9a-f]{6});`))?.[1];
+
+  it.each(['text', 'text-2', 'muted', 'accent', 'danger', 'warn', 'pause'])(
+    'text color %s has at least 4.5:1 contrast on black',
+    (name) => {
+      const hex = color(name);
+      expect(hex).toBeDefined();
+      expect(contrastOnBlack(hex ?? '#000000')).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });

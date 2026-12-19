@@ -27,6 +27,10 @@ export const strings = {
     otherTab: 'Timer is open in another tab',
     useThisTab: 'Use this tab',
   },
+  status: {
+    focusing: 'Focusing',
+    paused: 'Paused',
+  },
   home: {
     today: 'Today',
     todaysSessions: "Today's sessions",

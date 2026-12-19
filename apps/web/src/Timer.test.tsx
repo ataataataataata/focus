@@ -126,7 +126,7 @@ describe('running a session on the same screen', () => {
 });
 
 describe('pause and resume (K2)', () => {
-  it('freezes the time, dims it and marks the tab title', async () => {
+  it('freezes the time, keeps its color and marks the tab title', async () => {
     renderApp();
     await startSession();
     await advance(10 * 60_000);
@@ -134,7 +134,8 @@ describe('pause and resume (K2)', () => {
 
     expect(button(strings.timer.resume)).toBeInTheDocument();
     expect(timerFace()).toHaveTextContent('10:00');
-    expect(timerFace()).toHaveClass('text-text-2');
+    expect(timerFace()).toHaveClass('text-text'); // the clock keeps its color while paused
+    expect(timerFace()).not.toHaveClass('text-pause');
     expect(document.title).toBe('⏸ 10:00 · Focus');
 
     await advance(5 * 60_000);
@@ -153,10 +154,31 @@ describe('pause and resume (K2)', () => {
     await user.click(button(strings.timer.resume));
 
     expect(timerFace()).toHaveTextContent('10:00');
-    expect(timerFace()).not.toHaveClass('text-text-2');
+    expect(timerFace()).toHaveClass('text-text');
     expect(document.title).toBe('10:00 · Focus');
     await advance(2 * 60_000);
     expect(timerFace()).toHaveTextContent('12:00');
+  });
+
+  it('shows Paused in yellow in the top bar, and Focusing in green while counting', async () => {
+    renderApp();
+    expect(topBar().queryByText(strings.status.focusing)).not.toBeInTheDocument();
+    expect(topBar().queryByText(strings.status.paused)).not.toBeInTheDocument();
+
+    await startSession();
+    expect(topBar().getByText(strings.status.focusing)).toHaveClass('text-accent');
+    expect(topBar().queryByText(strings.status.paused)).not.toBeInTheDocument();
+
+    await user.click(button(strings.timer.pause));
+    expect(topBar().getByText(strings.status.paused)).toHaveClass('text-pause');
+    expect(topBar().queryByText(strings.status.focusing)).not.toBeInTheDocument();
+
+    await user.click(button(strings.timer.resume));
+    expect(topBar().getByText(strings.status.focusing)).toBeInTheDocument();
+
+    await stopSession();
+    await settled(() => expect(button(strings.timer.start)).toBeInTheDocument());
+    expect(topBar().queryByText(strings.status.focusing)).not.toBeInTheDocument();
   });
 
   it('is saved in the running state, so a pause survives a reload', async () => {
@@ -205,6 +227,41 @@ describe('pause and resume (K2)', () => {
     expect(rounds[0]).toMatchObject({ durationSec: 20 * 60, pausedSec: 40 * 60 });
     expect(topBar().getByText('20m')).toBeInTheDocument();
     expect(document.title).toBe('Focus');
+  });
+});
+
+describe('button colors', () => {
+  it('Start and Resume are green, Pause yellow, Stop red', async () => {
+    renderApp();
+    expect(button(strings.timer.start)).toHaveClass('border-accent', 'text-accent');
+
+    await startSession();
+    expect(button(strings.timer.pause)).toHaveClass('border-pause', 'text-pause');
+    expect(stopButton()).toHaveClass('border-danger', 'text-danger');
+
+    await user.click(button(strings.timer.pause));
+    expect(button(strings.timer.resume)).toHaveClass('border-accent', 'text-accent');
+    expect(stopButton()).toHaveClass('border-danger', 'text-danger');
+  });
+
+  it('tints the Stop background red only while it waits for the second press', async () => {
+    renderApp();
+    await startSession();
+    expect(stopButton()).not.toHaveClass('bg-danger/10');
+
+    await user.click(stopButton());
+    expect(stopButton()).toHaveClass('bg-danger/10');
+
+    await advance(3100);
+    expect(stopButton()).not.toHaveClass('bg-danger/10');
+  });
+
+  it('the status indicator is left of Today', async () => {
+    renderApp();
+    await startSession();
+    const status = topBar().getByText(strings.status.focusing);
+    const today = topBar().getByText(strings.home.today);
+    expect(status.compareDocumentPosition(today) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

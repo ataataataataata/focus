@@ -20,7 +20,11 @@ function cssColor(name: string): string {
 function setFavicon(kind: FaviconKind): void {
   const href = drawFavicon(
     kind,
-    { muted: cssColor('--color-muted'), accent: cssColor('--color-accent') },
+    {
+      muted: cssColor('--color-muted'),
+      accent: cssColor('--color-accent'),
+      pause: cssColor('--color-pause'),
+    },
     document.createElement('canvas'),
   );
   if (href === undefined) return;

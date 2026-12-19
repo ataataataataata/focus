@@ -16,6 +16,7 @@
   --color-accent: #39d353;
   --color-danger: #ff4d4f;
   --color-warn: #f5a524;
+  --color-pause: #e0a000;
   --color-heat-0: #161b22;
   --color-heat-1: #0e4429;
   --color-heat-2: #006d32;
@@ -26,10 +27,10 @@
   --font-sans: 'Geist', system-ui, sans-serif;
 
   --text-*: initial;
-  --text-timer: clamp(88px, 17vw, 220px);
+  --text-timer: clamp(96px, 22vw, 360px);
   --text-timer--line-height: 1;
   --text-timer--font-weight: 200;
-  --text-timer--letter-spacing: -0.02em;
+  --text-timer--letter-spacing: -0.03em;
   --text-xl: 28px;
   --text-xl--line-height: 34px;
   --text-xl--font-weight: 600;

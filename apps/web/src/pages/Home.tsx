@@ -7,7 +7,14 @@ import { strings } from '../strings';
 import { selectFocusing, selectPaused, selectSessionOpen, useTimer } from '../timer';
 
 const buttonClass =
-  'rounded-control bg-surface text-text hover:bg-surface-2 h-14 w-full max-w-[200px] flex-1 border transition-colors duration-(--t-fast) ease-app disabled:cursor-not-allowed disabled:opacity-40';
+  'rounded-control bg-surface hover:bg-surface-2 h-14 w-full max-w-[200px] flex-1 border transition-colors duration-(--t-fast) ease-app disabled:cursor-not-allowed disabled:opacity-40';
+
+// Border and text share one color: green for go, yellow for pause, red for stop.
+const tone = {
+  accent: 'border-accent text-accent',
+  pause: 'border-pause text-pause',
+  danger: 'border-danger text-danger',
+} as const;
 
 /** The timer, centered. Start, Pause and Resume share one button so focus stays put. */
 export function Home() {
@@ -54,26 +61,30 @@ export function Home() {
       ? strings.timer.resume
       : strings.timer.pause;
   const primaryAction = !open ? start : togglePause;
-  // Start and Resume carry the accent border; Pause does not.
-  const primaryBorder = counting ? 'border-border-strong' : 'border-accent';
+  const primaryTone = counting ? tone.pause : tone.accent;
 
   return (
-    <section className="flex min-h-[calc(100dvh-3.5rem-4rem)] flex-col items-center justify-center gap-8 max-sm:min-h-[calc(100dvh-3.5rem-4rem-3.5rem)]">
+    // The group is pulled up by half the top bar on desktop, so it sits in the middle of the
+    // window and not just in the space under the bar. On mobile the bar and the bottom
+    // navigation balance each other, so no shift is needed.
+    <section className="flex min-h-[calc(100dvh-3.5rem-4rem)] flex-col items-center justify-center max-sm:min-h-[calc(100dvh-3.5rem-4rem-3.5rem)] sm:-translate-y-7">
       <h1 className="sr-only">{strings.nav.home}</h1>
-      <p className={`text-timer tabular text-center ${paused ? 'text-text-2' : 'text-text'}`}>
+      {/* The negative margins trim the empty line space above and below Geist's digits
+          (0.12em and 0.115em), so the digits themselves are what gets centered. */}
+      <p className={`text-timer tabular -my-[0.12em] text-text text-center whitespace-nowrap`}>
         {formatClock(open ? elapsed : 0, !open)}
       </p>
       {/* Read out once a minute instead of every second. */}
       <p className="sr-only" aria-live="polite">
         {open ? spokenDuration(elapsed) : ''}
       </p>
-      <div className="flex w-full max-w-[420px] justify-center gap-3 transition-opacity duration-(--t-base) ease-app group-data-[hide-controls=true]/chrome:opacity-0 group-data-[hide-controls=true]/chrome:duration-(--t-slow)">
+      <div className="mt-[clamp(24px,4vw,56px)] flex w-full max-w-[420px] justify-center gap-3 transition-opacity duration-(--t-base) ease-app group-data-[hide-controls=true]/chrome:opacity-0 group-data-[hide-controls=true]/chrome:duration-(--t-slow)">
         <button
           ref={primary}
           type="button"
           onClick={primaryAction}
           disabled={pending !== undefined}
-          className={`${buttonClass} ${primaryBorder}`}
+          className={`${buttonClass} ${primaryTone}`}
         >
           {primaryLabel}
         </button>
@@ -81,14 +92,14 @@ export function Home() {
           <button
             type="button"
             onClick={pressStop}
-            className={`${buttonClass} border-border-strong`}
+            className={`${buttonClass} ${tone.danger} ${armed ? 'bg-danger/10 hover:bg-danger/15' : ''}`}
           >
             {armed ? strings.timer.confirmStop : strings.timer.stop}
           </button>
         )}
       </div>
       {pending && (
-        <p role="alert" className="text-danger text-sm">
+        <p role="alert" className="text-danger mt-6 text-sm">
           {strings.timer.saveFailed} ·{' '}
           <button
             type="button"

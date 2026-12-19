@@ -8,7 +8,7 @@
 ## 1. Tasarım ilkeleri
 
 1. **Siyah sessizlik:** Ekranın %90'ı boş ve siyah. Göz sadece sayaca gider.
-2. **Tek vurgu:** Renkli olan tek şey GitHub yeşili (çalışma) ve kırmızı (ihlal). Geri kalan her şey gri tonları.
+2. **Üç vurgu:** Yeşil: çalışıyor. Sarı: duraklatıldı. Kırmızı: durdur / ihlal. Geri kalan her şey gri tonları.
 3. **Yorumsuz:** Arayüz konuşmaz. Etiketler, rakamlar, gerektiğinde kısa talimat. Ünlem, emoji, övgü ya da eleştiri yok (tek istisna: seri için 🔥).
 4. **Sakin hareket:** Animasyonlar sadece bir durumun değiştiğini anlatmak için var. Süs yok.
 5. **Dokunmadan anlaşılsın:** Kullanıcı sekme başlığına bakarak bile durumu bilmeli.
@@ -32,6 +32,8 @@
 | Çalışırken | Durdur | Stop |
 | Çalışırken (duraklat) | Duraklat | Pause |
 | Duraklatılmışken | Devam | Resume |
+| Durum: çalışıyor | ● Odakta | ● Focusing |
+| Durum: duraklatıldı | ⏸ Duraklatıldı | ⏸ Paused |
 | Mola | Mola | Break |
 | Molayı geç | Atla | Skip |
 | Bugün | Bugün | Today |
@@ -86,13 +88,14 @@
 | `--accent` | `#39d353` | Çalışıyor durumu, aktif öğe, birincil buton kenarı |
 | `--danger` | `#ff4d4f` | İhlal, silinen süre, tehlikeli işlem |
 | `--warn` | `#f5a524` | Uyarı geri sayımı, "koruma kapalı" |
+| `--pause` | `#e0a000` | Duraklatıldı: Duraklat butonu, durum göstergesi, favicon (sayaç rengi değişmez) |
 | `--heat-0` | `#161b22` | Isı haritası: 0 |
 | `--heat-1` | `#0e4429` | 1 saatten az |
 | `--heat-2` | `#006d32` | 1–2 sa |
 | `--heat-3` | `#26a641` | 2–4 sa |
 | `--heat-4` | `#39d353` | 4 saatten fazla |
 
-Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:1, `--text-2` ≈ 8:1). Yeni renk eklenirse araçla kontrol edilir.
+Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:1, `--text-2` ≈ 8:1, `--pause` ≈ 9.2:1, `--danger` ≈ 6.4:1). Bunlar testle de korunur. Yeni renk eklenirse araçla kontrol edilir.
 
 ### Tipografi
 - **Bütün arayüz ve rakamlar: Geist** (Vercel'in resmi `geist` npm paketi, değişken font, ağırlıklar 200 sayaç, 400 / 500 / 600 diğer). Google Fonts sürümü kullanılmaz (özellikleri eksik).
@@ -101,7 +104,7 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 
 | Token | Boyut / satır | Kullanım |
 |---|---|---|
-| `--fs-timer` | `clamp(88px, 17vw, 220px)` / 1, ağırlık 200, harf aralığı −0.02em | Sayaç (boşta ve çalışırken aynı boyut) |
+| `--fs-timer` | `clamp(96px, 22vw, 360px)` / 1, ağırlık 200, harf aralığı −0.03em | Sayaç (boşta ve çalışırken aynı boyut, ekranla orantılı) |
 | `--fs-xl` | 28 / 34, 600 | Sayfa başlıkları |
 | `--fs-lg` | 20 / 28, 500 | Kart başlıkları, büyük rakamlar |
 | `--fs-md` | 15 / 22, 400 | Gövde |
@@ -130,7 +133,7 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 
 - Masaüstü içerik genişliği en fazla **960 px**, ortalı.
 - Kırılma noktaları: `< 640` mobil (tek sütun), `640–1024` tablet, `> 1024` masaüstü.
-- Üst çubuk (her sayfada, çalışırken de görünür): solda logo/isim, ortada `Ana sayfa · Geçmiş · Ayarlar`, sağda `Bugün 2 sa 15 dk` ve eklenti durumu (durumun solunda bugünün toplamı). Yükseklik 56 px, alt çizgi `--border`. Mobilde eklenti durumu sadece nokta olur.
+- Üst çubuk (her sayfada, çalışırken de görünür): solda logo/isim, ortada `Ana sayfa · Geçmiş · Ayarlar`, sağda sırayla durum göstergesi (sadece tur açıkken), `Bugün 2 sa 15 dk` ve eklenti durumu. Yükseklik 56 px, alt çizgi `--border`. Mobilde eklenti durumu sadece nokta olur.
 - Mobilde gezinme altta 3 ikonlu çubuk olur.
 - Ana sayfanın sağında v1.2'deki Çalışma Masası için **yer ayrılmaz**, ama yerleşim tek sütundan iki sütuna kolayca geçebilecek şekilde kurulur (CSS grid).
 
@@ -146,7 +149,7 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Focus      Home · History · Settings   Bugün 2 sa 15 dk ● bağlı│
+│ Focus      Home · History · Settings      Bugün 2 sa 15 dk ● bağlı│
 ├──────────────────────────────────────────────────────────────┤
 │                                                              │
 │                                                              │
@@ -162,10 +165,10 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 └──────────────────────────────────────────────────────────────┘
    (aşağı kaydırınca: Bugünün turları, Son 12 hafta)
 ```
-- **Ortada, dikey ve yatay ortalanmış** sadece sayaç ve altındaki butonlar. Sayaç `--fs-timer` (dev, ince, Geist 200, `tabular-nums`), boşta `0:00:00`.
+- **Ortada, dikey ve yatay ortalanmış** sadece sayaç ve altındaki butonlar. Sayaç `--fs-timer` (ekranla orantılı dev, ince, Geist 200, `tabular-nums`, harf aralığı −0.03em), boşta `0:00:00`. Sayaç ve butonlardan oluşan grup, pencerenin dikey ortasında durur (masaüstünde üst çubuğun yarısı kadar yukarı kaydırılarak gerçek ekran ortasına hizalanır).
 - **Bugün** toplamı üst çubukta, menünün sağında ve eklenti durumunun solunda: etiket `--fs-sm --muted`, süre `--fs-md` `--text`. Çalışan turun o ana kadarki süresi de dahildir.
 - 🔥 seri, bugünün turları ve mini ısı haritası ilk ekranın **altında**, sayfa kaydırılınca görünür (ilk ekran sadece sayaçtır).
-- **Başlat butonu:** 200 × 56 px, `--surface` zemin, 1 px `--accent` kenar, `--text` yazı. Hover'da zemin `--surface-2`. Klavye: `Enter` ya da `Space`.
+- **Butonlar (hepsi aynı stil):** 200 × 56 px, `--surface` zemin, 1 px renkli kenar, kenar ile aynı renkte yazı. Hover'da zemin `--surface-2`. Renkler: Başlat ve Devam `--accent`, Duraklat `--pause`, Durdur `--danger`. Klavye: `Enter` ya da `Space`.
 - **Sağ altta küçük ⛶ düğmesi** (tam ekran, Fullscreen API). Mobilde alt gezinmenin üstünde durur.
 - (v1) Sayacın altında mod seçici (iki parçalı hap: seçili parça `--surface-2` zemin ve `--text`) ve ders seçici (açılır menü, en altta "Dersleri düzenle").
 - Eklenti yoksa "● bağlı" yerine `--warn` renkli "Koruma kapalı · Eklentiyi kur" yazar.
@@ -175,7 +178,7 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Focus      Home · History · Settings   Bugün 3 sa 57 dk ● bağlı│
+│ Focus   Home · History · Settings  ● Odakta  Bugün 3 sa 57 dk ● bağlı│
 ├──────────────────────────────────────────────────────────────┤
 │                                                              │
 │                         1:42:17                              │
@@ -185,8 +188,9 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 └──────────────────────────────────────────────────────────────┘
 ```
 - Ekran, boştaki ekranla aynıdır. Sayaç aynı yerde işler, üst çubuk görünür kalır, geçiş animasyonu yoktur.
-- **Butonlar:** boşta `[Başlat]`, çalışırken `[Duraklat] [Durdur]`, duraklatılmışken `[Devam] [Durdur]`. Birincil buton (Başlat / Duraklat / Devam) aynı yerde durur, Durdur yanında çıkar. Başlat ve Devam `--accent` kenarlı, Duraklat ve Durdur `--border-strong` kenarlı.
-- **Duraklatılmışken** (K2) sayaç donar ve `--text-2` (sönük) olur, sekme başlığı `⏸ 1:42:17 · Focus`. Koruma kapalıdır (mola gibi): uyarı ve ihlal yok.
+- **Butonlar:** boşta `[Başlat]`, çalışırken `[Duraklat] [Durdur]`, duraklatılmışken `[Devam] [Durdur]`. Birincil buton (Başlat / Duraklat / Devam) aynı yerde durur, Durdur yanında çıkar. Kenar ve yazı rengi: Başlat ve Devam `--accent` (yeşil), Duraklat `--pause` (sarı), Durdur `--danger` (kırmızı). "Durdurmak için tekrar bas" onayında Durdur'un zemini hafif kırmızı olur (`--danger` %10).
+- **Durum göstergesi** (üst çubuk, Bugün'ün solunda): çalışırken `--accent` renkte `● Focusing`, duraklatılmışken `--pause` renkte `⏸ Paused`, boştayken hiçbir şey. `--fs-sm`.
+- **Duraklatılmışken** (K2) sayaç donar, **rengi değişmez** (`--text` kalır), sekme başlığı `⏸ 1:42:17 · Focus`. Koruma kapalıdır (mola gibi): uyarı ve ihlal yok.
 - **Durdur iki basışlıdır.** İlk basışta buton "Durdurmak için tekrar bas" olur, 3 saniye içinde ikinci basış durdurur.
 - **Klavye:** `Space` → Duraklat / Devam. `Esc` → Durdur (ilk basış onay ister, ikincisi durdurur).
 - **Tam ekran (⛶):** Sadece tam ekrandayken, **fare 3 saniye hareketsiz kalırsa** butonlar, ⛶ ve imleç `--t-slow` sürede kaybolur. Fare kıpırdayınca `--t-base` sürede geri gelir. Tam ekran dışında hiçbir şey gizlenmez.
@@ -302,7 +306,7 @@ Gizli pencere izni: Yok  (Nasıl açılır?)
 |---|---|---|
 | Boşta | `Focus` | Gri halka |
 | Çalışıyor | `1:42:17 · Focus` | Yeşil dolu daire |
-| Duraklatıldı | `⏸ 1:42:17 · Focus` | Gri dolu daire |
+| Duraklatıldı | `⏸ 1:42:17 · Focus` | Sarı (`--pause`) dolu daire |
 | Mola | `Break 4:12 · Focus` | Gri dolu daire |
 | Mola bitti (bekliyor) | `● Start · Focus` | Yeşil halka |
 
