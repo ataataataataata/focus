@@ -55,3 +55,19 @@ describe('design tokens (DESIGN section 3)', () => {
     expect(css).not.toMatch(/url\(\s*['"]?https?:/);
   });
 });
+
+describe('typography', () => {
+  it('uses Geist only, from the geist package', () => {
+    expect(tokens).toContain("--font-sans: 'Geist'");
+    expect(css).toMatch(/font-family:\s*'Geist'/);
+    expect(css).toContain('node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2');
+    expect(css).not.toMatch(/Inter|JetBrains|monospace/);
+    expect(css).not.toMatch(/--font-mono/);
+  });
+
+  it('has one timer size and a tabular numbers utility', () => {
+    expect(tokens).toContain('--text-timer:');
+    expect(tokens).not.toContain('--text-timer-home');
+    expect(css).toMatch(/@utility tabular\s*{[^}]*font-variant-numeric:\s*tabular-nums/);
+  });
+});

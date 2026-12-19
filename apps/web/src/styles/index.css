@@ -23,7 +23,7 @@
   }
 }
 
-/* Numbers never change width while they update. */
+/* Numbers never change width while they update. Geist digits are proportional by default. */
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

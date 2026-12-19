@@ -13,6 +13,8 @@ export const strings = {
   },
   timer: {
     start: 'Start',
+    pause: 'Pause',
+    resume: 'Resume',
     stop: 'Stop',
     confirmStop: 'Press again to stop',
     break: 'Break',

@@ -8,4 +8,4 @@ export const useTimer = createTimerStore({
   newId: () => crypto.randomUUID(),
   requestPersistence: () => requestPersistence(),
 });
-export { selectFocusing } from './timerStore';
+export { selectFocusing, selectPaused, selectSessionOpen } from './timerStore';

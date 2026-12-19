@@ -32,16 +32,34 @@ export interface TimerStore {
   /** Counted seconds of today's saved rounds. */
   todaySec: number;
   start: () => void;
+  pause: () => void;
+  resume: () => void;
   stop: () => Promise<void>;
   retrySave: () => Promise<void>;
   loadToday: () => Promise<void>;
 }
 
+/** Counting right now. */
 export const selectFocusing = (s: TimerStore): boolean =>
   s.active.phase === 'focus' && s.pending === undefined;
 
+/** Frozen by Pause (K2). The round is still open. */
+export const selectPaused = (s: TimerStore): boolean =>
+  s.active.phase === 'paused' && s.pending === undefined;
+
+/** A round is open: counting or paused. */
+export const selectSessionOpen = (s: TimerStore): boolean =>
+  (s.active.phase === 'focus' || s.active.phase === 'paused') && s.pending === undefined;
+
 export function createTimerStore(deps: TimerDeps) {
   let saving = false; // blocks a second save while one is in flight
+
+  /** Written in the background. The timer works from memory even if this fails. */
+  function persistActive(state: ActiveState): void {
+    deps.storage.setActive(state).catch((error: unknown) => {
+      console.error('Could not save the running state', error);
+    });
+  }
 
   return create<TimerStore>()((set, get) => {
     /**
@@ -84,10 +102,26 @@ export function createTimerStore(deps: TimerDeps) {
         if (result.state === active) return;
         set({ active: result.state });
         void deps.requestPersistence();
-        // The timer works from memory even if this write fails; only reload recovery is lost.
-        deps.storage.setActive(result.state).catch((error: unknown) => {
-          console.error('Could not save the running state', error);
-        });
+        // Only reload recovery is lost if this write fails.
+        persistActive(result.state);
+      },
+
+      pause() {
+        const { active, pending } = get();
+        if (pending) return;
+        const result = reduce(active, { type: 'pause', at: deps.now() });
+        if (result.state === active) return;
+        set({ active: result.state });
+        persistActive(result.state);
+      },
+
+      resume() {
+        const { active, pending } = get();
+        if (pending) return;
+        const result = reduce(active, { type: 'resume', at: deps.now() });
+        if (result.state === active) return;
+        set({ active: result.state });
+        persistActive(result.state);
       },
 
       async stop() {

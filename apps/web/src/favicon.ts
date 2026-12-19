@@ -1,8 +1,8 @@
-export type FaviconKind = 'idle' | 'focus';
+export type FaviconKind = 'idle' | 'focus' | 'paused';
 
 export interface FaviconColors {
-  idle: string;
-  focus: string;
+  muted: string;
+  accent: string;
 }
 
 /** The small part of a canvas we use, so tests can pass a fake one. */
@@ -20,7 +20,7 @@ export type CanvasContext = Pick<
 
 const SIZE = 32;
 
-/** Idle: gray ring. Focus: filled green circle (DESIGN section 6). */
+/** Idle: gray ring. Focus: filled green circle. Paused: filled gray circle (DESIGN section 6). */
 export function drawFavicon(
   kind: FaviconKind,
   colors: FaviconColors,
@@ -32,12 +32,12 @@ export function drawFavicon(
   if (!ctx) return undefined;
   ctx.clearRect(0, 0, SIZE, SIZE);
   ctx.beginPath();
-  if (kind === 'focus') {
-    ctx.fillStyle = colors.focus;
+  if (kind !== 'idle') {
+    ctx.fillStyle = kind === 'focus' ? colors.accent : colors.muted;
     ctx.arc(SIZE / 2, SIZE / 2, 13, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    ctx.strokeStyle = colors.idle;
+    ctx.strokeStyle = colors.muted;
     ctx.lineWidth = 4;
     ctx.arc(SIZE / 2, SIZE / 2, 11, 0, Math.PI * 2);
     ctx.stroke();

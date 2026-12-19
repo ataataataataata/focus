@@ -1,5 +1,5 @@
 import { idleState } from '@focus/core';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,6 +28,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  Reflect.deleteProperty(document, 'fullscreenElement');
 });
 
 async function advance(ms: number) {
@@ -51,10 +52,13 @@ function renderApp() {
 }
 
 const savedRounds = () => storage.listRounds(0, Number.MAX_SAFE_INTEGER);
-const stopButton = () => screen.getByRole('button', { name: /^(Stop|Press again to stop)$/ });
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+const stopButton = () => button(/^(Stop|Press again to stop)$/);
+const timerFace = () => document.querySelector('p.text-timer') as HTMLElement;
+const topBar = () => within(screen.getByRole('banner'));
 
 async function startSession() {
-  await user.click(screen.getByRole('button', { name: strings.timer.start }));
+  await user.click(button(strings.timer.start));
 }
 
 async function stopSession() {
@@ -63,58 +67,144 @@ async function stopSession() {
 }
 
 describe('idle home', () => {
-  it('shows today, an empty timer and the Start button', async () => {
+  it('shows an empty timer and only the Start button; Today is in the top bar', async () => {
     renderApp();
-    await settled(() => expect(screen.getByText('0m')).toBeInTheDocument());
-    expect(screen.getByText(strings.home.today)).toBeInTheDocument();
-    expect(screen.getByText('0:00:00')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: strings.timer.start })).toBeEnabled();
+    await settled(() => expect(topBar().getByText('0m')).toBeInTheDocument());
+    expect(topBar().getByText(strings.home.today)).toBeInTheDocument();
+    expect(timerFace()).toHaveTextContent('0:00:00');
+    expect(button(strings.timer.start)).toBeEnabled();
+    expect(screen.queryByRole('button', { name: strings.timer.pause })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: strings.timer.stop })).not.toBeInTheDocument();
     expect(document.title).toBe('Focus');
   });
 });
 
-describe('running a session', () => {
-  it('shows the focus screen with the time counted from timestamps', async () => {
+describe('running a session on the same screen', () => {
+  it('keeps the top bar visible and reachable, and swaps the buttons', async () => {
     renderApp();
     await startSession();
 
-    const screenEl = screen.getByTestId('focus-screen');
-    expect(screenEl).not.toHaveAttribute('inert');
-    expect(within(screenEl).getByText('0:00')).toBeInTheDocument();
-    expect(within(screenEl).getByText(/General · Free/)).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toBeVisible();
+    expect(document.querySelector('[inert]')).toBeNull(); // nothing is hidden or blocked
+    expect(screen.getByRole('navigation', { name: strings.nav.label })).toBeVisible();
+    expect(button(strings.timer.pause)).toBeEnabled();
+    expect(stopButton()).toBeEnabled();
+    expect(screen.queryByRole('button', { name: strings.timer.start })).not.toBeInTheDocument();
+  });
+
+  it('counts from timestamps, including a long gap such as sleep', async () => {
+    renderApp();
+    await startSession();
+    expect(timerFace()).toHaveTextContent('0:00');
     expect(document.title).toBe('0:00 · Focus');
 
     await advance(65_000);
-    expect(within(screenEl).getByText('1:05')).toBeInTheDocument();
+    expect(timerFace()).toHaveTextContent('1:05');
     expect(document.title).toBe('1:05 · Focus');
 
-    // A long gap (sleep, throttled tab): the next tick shows the real elapsed time.
     await advance(2 * 3600 * 1000);
     expect(document.title).toBe('2:01:05 · Focus');
   });
 
-  it('moves focus to the focus screen and hides the page behind it', async () => {
+  it("includes the running time in Today's total", async () => {
     renderApp();
     await startSession();
-    expect(screen.getByRole('navigation', { hidden: true }).closest('[inert]')).not.toBeNull();
-    expect(stopButton()).toHaveFocus(); // focus moved to the focus screen
-    await user.tab();
-    expect(screen.getByRole('button', { name: strings.timer.fullscreen })).toHaveFocus();
-    await user.tab(); // nothing behind the focus screen can be reached
-    expect(screen.queryByRole('link', { hidden: true, name: strings.nav.home })).not.toHaveFocus();
+    await advance(10 * 60_000);
+    expect(topBar().getByText('10m')).toBeInTheDocument();
   });
 
-  it('fades the controls out after 3 seconds without activity and back on movement', async () => {
+  it('keeps keyboard focus on the main button when its role changes', async () => {
+    renderApp();
+    await user.tab(); // Home
+    await user.tab(); // History
+    await user.tab(); // Settings
+    await user.tab(); // Start
+    expect(button(strings.timer.start)).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(button(strings.timer.pause)).toHaveFocus();
+  });
+});
+
+describe('pause and resume (K2)', () => {
+  it('freezes the time, dims it and marks the tab title', async () => {
     renderApp();
     await startSession();
-    const screenEl = screen.getByTestId('focus-screen');
-    expect(screenEl).toHaveAttribute('data-idle', 'false');
+    await advance(10 * 60_000);
+    await user.click(button(strings.timer.pause));
 
-    await advance(3100);
-    expect(screenEl).toHaveAttribute('data-idle', 'true');
+    expect(button(strings.timer.resume)).toBeInTheDocument();
+    expect(timerFace()).toHaveTextContent('10:00');
+    expect(timerFace()).toHaveClass('text-text-2');
+    expect(document.title).toBe('⏸ 10:00 · Focus');
 
-    await user.pointer({ target: document.body, keys: '[MouseLeft>]' });
-    expect(screenEl).toHaveAttribute('data-idle', 'false');
+    await advance(5 * 60_000);
+    expect(timerFace()).toHaveTextContent('10:00');
+    expect(document.title).toBe('⏸ 10:00 · Focus');
+    expect(topBar().getByText('10m')).toBeInTheDocument();
+    expect(stopButton()).toBeEnabled();
+  });
+
+  it('resumes from the frozen time and does not count the pause', async () => {
+    renderApp();
+    await startSession();
+    await advance(10 * 60_000);
+    await user.click(button(strings.timer.pause));
+    await advance(30 * 60_000);
+    await user.click(button(strings.timer.resume));
+
+    expect(timerFace()).toHaveTextContent('10:00');
+    expect(timerFace()).not.toHaveClass('text-text-2');
+    expect(document.title).toBe('10:00 · Focus');
+    await advance(2 * 60_000);
+    expect(timerFace()).toHaveTextContent('12:00');
+  });
+
+  it('is saved in the running state, so a pause survives a reload', async () => {
+    renderApp();
+    await startSession();
+    await advance(60_000);
+    await user.click(button(strings.timer.pause));
+    await settled(async () => {
+      const saved = await storage.getActive();
+      expect(saved).toMatchObject({ phase: 'paused', pauseStartedAt: START.getTime() + 60_000 });
+    });
+  });
+
+  it('Space pauses and resumes', async () => {
+    renderApp();
+    await startSession();
+    (document.activeElement as HTMLElement).blur(); // focus on the page, not on a button
+
+    await user.keyboard(' ');
+    expect(button(strings.timer.resume)).toBeInTheDocument();
+    await user.keyboard(' ');
+    expect(button(strings.timer.pause)).toBeInTheDocument();
+  });
+
+  it('Space on the focused button counts once, not twice', async () => {
+    renderApp();
+    await startSession();
+    expect(button(strings.timer.pause)).toHaveFocus();
+
+    await user.keyboard(' ');
+    expect(button(strings.timer.resume)).toBeInTheDocument(); // paused once
+    expect(await savedRounds()).toHaveLength(0);
+  });
+
+  it('stopping while paused saves the round with the paused time', async () => {
+    renderApp();
+    await startSession();
+    await advance(20 * 60_000);
+    await user.click(button(strings.timer.pause));
+    await advance(40 * 60_000);
+    await stopSession();
+    await settled(() => expect(button(strings.timer.start)).toBeInTheDocument());
+
+    const rounds = await savedRounds();
+    expect(rounds).toHaveLength(1);
+    expect(rounds[0]).toMatchObject({ durationSec: 20 * 60, pausedSec: 40 * 60 });
+    expect(topBar().getByText('20m')).toBeInTheDocument();
+    expect(document.title).toBe('Focus');
   });
 });
 
@@ -129,13 +219,13 @@ describe('stopping', () => {
     expect(await savedRounds()).toHaveLength(0);
 
     await user.click(stopButton());
-    await settled(() => expect(screen.getByTestId('focus-screen')).toHaveAttribute('inert'));
+    await settled(() => expect(button(strings.timer.start)).toBeInTheDocument());
 
     const rounds = await savedRounds();
     expect(rounds).toHaveLength(1);
-    expect(rounds[0]).toMatchObject({ durationSec: 600, status: 'completed' });
-    await settled(() => expect(screen.getByText('10m')).toBeInTheDocument());
-    expect(screen.getByRole('button', { name: strings.timer.start })).toBeEnabled();
+    expect(rounds[0]).toMatchObject({ durationSec: 600, pausedSec: 0, status: 'completed' });
+    expect(topBar().getByText('10m')).toBeInTheDocument();
+    expect(timerFace()).toHaveTextContent('0:00:00');
     expect(document.title).toBe('Focus');
   });
 
@@ -151,29 +241,18 @@ describe('stopping', () => {
     expect(await savedRounds()).toHaveLength(0);
   });
 
-  it.each([
-    ['Space', ' '],
-    ['Esc', '{Escape}'],
-  ])('works with %s', async (_name, key) => {
+  it('Esc asks to confirm, a second Esc stops and focus returns to Start', async () => {
     renderApp();
     await startSession();
     await advance(5 * 60_000);
 
-    await user.keyboard(key);
-    expect(stopButton()).toHaveTextContent(strings.timer.confirmStop);
-    await user.keyboard(key);
-    await settled(() => expect(screen.getByTestId('focus-screen')).toHaveAttribute('inert'));
-    expect(await savedRounds()).toHaveLength(1);
-  });
-
-  it('counts Space on the focused Stop button once, not twice', async () => {
-    renderApp();
-    await startSession();
-    stopButton().focus();
-
-    await user.keyboard(' ');
+    await user.keyboard('{Escape}');
     expect(stopButton()).toHaveTextContent(strings.timer.confirmStop);
     expect(await savedRounds()).toHaveLength(0);
+    await user.keyboard('{Escape}');
+
+    await settled(() => expect(button(strings.timer.start)).toHaveFocus());
+    expect(await savedRounds()).toHaveLength(1);
   });
 });
 
@@ -191,16 +270,57 @@ describe('when the session cannot be saved', () => {
     expect(alert).toHaveClass('text-danger');
     expect(await savedRounds()).toHaveLength(0);
     expect(useTimer.getState().active.phase).toBe('focus'); // time is not lost
-    expect(screen.getByRole('button', { name: strings.timer.start })).toBeDisabled();
 
-    await advance(60_000); // the user notices a minute later
-    await user.click(screen.getByRole('button', { name: strings.timer.retry }));
+    await advance(60_000);
+    await user.click(button(strings.timer.retry));
     await settled(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
 
     const rounds = await savedRounds();
     expect(rounds).toHaveLength(1);
     expect(rounds[0]?.durationSec).toBe(25 * 60); // measured at Stop, not at Retry
-    expect(screen.getByRole('button', { name: strings.timer.start })).toBeEnabled();
-    expect(screen.getByText('25m')).toBeInTheDocument();
+    expect(button(strings.timer.start)).toBeEnabled();
+    expect(topBar().getByText('25m')).toBeInTheDocument();
+  });
+});
+
+describe('full screen', () => {
+  const hideState = () =>
+    (document.querySelector('[data-hide-controls]') as HTMLElement).dataset.hideControls;
+
+  function enterFullscreen() {
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      get: () => document.documentElement,
+    });
+    act(() => {
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+  }
+
+  it('has a small button that asks the browser for full screen', async () => {
+    const request = vi.fn(() => Promise.resolve());
+    document.documentElement.requestFullscreen = request;
+    renderApp();
+    await user.click(button(strings.timer.fullscreen));
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides controls after 3 seconds of rest, only in full screen, and shows them on movement', async () => {
+    renderApp();
+    await startSession();
+
+    // Outside full screen nothing ever hides.
+    await advance(10_000);
+    expect(hideState()).toBe('false');
+
+    enterFullscreen();
+    expect(button(strings.timer.exitFullscreen)).toBeInTheDocument();
+    await advance(3100);
+    expect(hideState()).toBe('true');
+
+    fireEvent.mouseMove(document.body);
+    expect(hideState()).toBe('false');
+    await advance(3100);
+    expect(hideState()).toBe('true');
   });
 });

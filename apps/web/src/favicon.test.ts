@@ -22,7 +22,7 @@ function fakeCanvas() {
   return { canvas, ctx, calls };
 }
 
-const colors = { idle: '#808080', focus: '#39d353' };
+const colors = { muted: '#808080', accent: '#39d353' };
 
 describe('drawFavicon', () => {
   it('draws a gray ring when idle', () => {
@@ -38,6 +38,14 @@ describe('drawFavicon', () => {
     const { canvas, ctx, calls } = fakeCanvas();
     drawFavicon('focus', colors, canvas);
     expect(ctx.fillStyle).toBe('#39d353');
+    expect(calls).toContain('fill');
+    expect(calls).not.toContain('stroke');
+  });
+
+  it('draws a filled gray circle while paused', () => {
+    const { canvas, ctx, calls } = fakeCanvas();
+    drawFavicon('paused', colors, canvas);
+    expect(ctx.fillStyle).toBe('#808080');
     expect(calls).toContain('fill');
     expect(calls).not.toContain('stroke');
   });

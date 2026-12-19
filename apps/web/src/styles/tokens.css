@@ -23,17 +23,13 @@
   --color-heat-4: #39d353;
 
   --font-*: initial;
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'Geist', system-ui, sans-serif;
 
   --text-*: initial;
   --text-timer: clamp(88px, 17vw, 220px);
   --text-timer--line-height: 1;
   --text-timer--font-weight: 200;
   --text-timer--letter-spacing: -0.02em;
-  --text-timer-home: clamp(56px, 9vw, 96px);
-  --text-timer-home--line-height: 1;
-  --text-timer-home--font-weight: 200;
   --text-xl: 28px;
   --text-xl--line-height: 34px;
   --text-xl--font-weight: 600;

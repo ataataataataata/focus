@@ -218,6 +218,7 @@ describe('loadToday', () => {
       startedAt,
       endedAt: startedAt + durationSec * 1000,
       durationSec,
+      pausedSec: 0,
       lostSec: 0,
       status: 'completed',
       profile: 'balanced',
@@ -233,5 +234,59 @@ describe('loadToday', () => {
     const store = makeStore();
     await store.getState().loadToday();
     expect(store.getState().todaySec).toBe(300);
+  });
+});
+
+describe('pause and resume', () => {
+  it('pause freezes, resume continues, and the state is saved each time', async () => {
+    const store = makeStore();
+    store.getState().start();
+    clock = at(10, 20);
+    store.getState().pause();
+    expect(store.getState().active).toMatchObject({ phase: 'paused', pauseStartedAt: at(10, 20) });
+    await vi.waitFor(async () => expect((await db.getActive())?.phase).toBe('paused'));
+
+    clock = at(10, 50);
+    store.getState().resume();
+    expect(store.getState().active).toMatchObject({ phase: 'focus', pausedMs: 30 * 60_000 });
+    await vi.waitFor(async () => expect((await db.getActive())?.phase).toBe('focus'));
+  });
+
+  it('ignores pause when idle and resume when not paused', () => {
+    const store = makeStore();
+    store.getState().pause();
+    store.getState().resume();
+    expect(store.getState().active.phase).toBe('idle');
+
+    store.getState().start();
+    const running = store.getState().active;
+    store.getState().resume();
+    expect(store.getState().active).toBe(running);
+  });
+
+  it('stop while paused saves the counted and paused time', async () => {
+    const store = makeStore();
+    store.getState().start();
+    clock = at(10, 20);
+    store.getState().pause();
+    clock = at(11);
+    await store.getState().stop();
+
+    const [round] = await allRounds();
+    expect(round).toMatchObject({ durationSec: 20 * 60, pausedSec: 40 * 60, status: 'completed' });
+    expect(store.getState().active.phase).toBe('idle');
+    expect(store.getState().todaySec).toBe(20 * 60);
+  });
+
+  it('cannot pause or resume while a finished round waits to be saved', async () => {
+    const store = makeStore(failing({ appendRound: () => Promise.reject(new Error('quota')) }));
+    store.getState().start();
+    clock = at(10, 5);
+    await store.getState().stop();
+    const before = store.getState().active;
+
+    store.getState().pause();
+    store.getState().resume();
+    expect(store.getState().active).toBe(before);
   });
 });
