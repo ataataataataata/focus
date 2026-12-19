@@ -27,6 +27,10 @@ export const strings = {
     otherTab: 'Timer is open in another tab',
     useThisTab: 'Use this tab',
   },
+  keys: {
+    space: 'Space',
+    esc: 'Esc',
+  },
   status: {
     focusing: 'Focusing',
     paused: 'Paused',

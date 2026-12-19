@@ -75,9 +75,9 @@ describe('typography', () => {
 
 describe('timer size and contrast', () => {
   it('scales with the screen, thin and tight', () => {
-    expect(tokens).toContain('--text-timer: clamp(96px, 22vw, 360px);');
-    expect(tokens).toContain('--text-timer--font-weight: 200;');
-    expect(tokens).toContain('--text-timer--letter-spacing: -0.03em;');
+    expect(tokens).toContain('--text-timer: clamp(80px, 14vw, 224px);');
+    expect(tokens).toContain('--text-timer--font-weight: 300;');
+    expect(tokens).toContain('--text-timer--letter-spacing: -0.04em;');
   });
 
   // WCAG relative luminance contrast against the black background (DESIGN section 3).

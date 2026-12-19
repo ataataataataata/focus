@@ -230,18 +230,25 @@ describe('pause and resume (K2)', () => {
   });
 });
 
-describe('button colors', () => {
-  it('Start and Resume are green, Pause yellow, Stop red', async () => {
+describe('button looks', () => {
+  it('Start is the filled green main action, Pause calm, Stop quiet', async () => {
     renderApp();
-    expect(button(strings.timer.start)).toHaveClass('border-accent', 'text-accent');
+    expect(button(strings.timer.start)).toHaveClass('bg-accent', 'text-bg');
 
     await startSession();
-    expect(button(strings.timer.pause)).toHaveClass('border-pause', 'text-pause');
-    expect(stopButton()).toHaveClass('border-danger', 'text-danger');
+    expect(button(/^Pause/)).toHaveClass('bg-surface', 'text-text');
+    expect(stopButton()).toHaveClass('text-text-2');
+    expect(stopButton()).not.toHaveClass('bg-danger/10');
 
-    await user.click(button(strings.timer.pause));
-    expect(button(strings.timer.resume)).toHaveClass('border-accent', 'text-accent');
-    expect(stopButton()).toHaveClass('border-danger', 'text-danger');
+    await user.click(button(/^Pause/));
+    expect(button(strings.timer.resume)).toHaveClass('bg-accent', 'text-bg');
+  });
+
+  it('shows the Space and Esc keys on the buttons', async () => {
+    renderApp();
+    await startSession();
+    expect(button(/^Pause/)).toHaveTextContent(strings.keys.space);
+    expect(stopButton()).toHaveTextContent(strings.keys.esc);
   });
 
   it('tints the Stop background red only while it waits for the second press', async () => {
@@ -293,7 +300,7 @@ describe('stopping', () => {
     expect(stopButton()).toHaveTextContent(strings.timer.confirmStop);
 
     await advance(3100);
-    expect(stopButton()).toHaveTextContent(/^Stop$/);
+    expect(stopButton()).toHaveTextContent(/^Stop/);
     await user.click(stopButton());
     expect(await savedRounds()).toHaveLength(0);
   });

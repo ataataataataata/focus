@@ -6,15 +6,39 @@ import { formatClock, spokenDuration } from '../format';
 import { strings } from '../strings';
 import { selectFocusing, selectPaused, selectSessionOpen, useTimer } from '../timer';
 
-const buttonClass =
-  'rounded-control bg-surface hover:bg-surface-2 h-14 w-full max-w-[200px] flex-1 border transition-colors duration-(--t-fast) ease-app disabled:cursor-not-allowed disabled:opacity-40';
+const base =
+  'rounded-control h-12 shrink-0 border px-6 text-md font-medium whitespace-nowrap transition-colors duration-(--t-fast) ease-app disabled:cursor-not-allowed disabled:opacity-40';
 
-// Border and text share one color: green for go, yellow for pause, red for stop.
-const tone = {
-  accent: 'border-accent text-accent',
-  pause: 'border-pause text-pause',
-  danger: 'border-danger text-danger',
+// One main action, one calm secondary, one quiet Stop. Color says what a button does:
+// green moves forward, Stop turns red only when it is about to end the session.
+const look = {
+  primary: 'border-accent bg-accent text-bg hover:bg-accent/90',
+  secondary: 'border-border-strong bg-surface text-text hover:bg-surface-2',
+  quiet: 'text-text-2 hover:text-danger border-transparent',
+  quietArmed: 'border-danger bg-danger/10 text-danger hover:bg-danger/15',
 } as const;
+
+/** Keyboard hint inside a button. Screen readers get the key from the page, not the label. */
+function Key({ children }: { children: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="rounded-cell text-xs ml-2.5 border border-current px-1.5 py-px opacity-60 max-sm:hidden"
+    >
+      {children}
+    </span>
+  );
+}
+
+/** The clock with a quieter colon, so the digits are what you read. */
+function ClockFace({ text }: { text: string }) {
+  return text.split(':').map((part, index) => (
+    <span key={index}>
+      {index > 0 && <span className="text-muted">:</span>}
+      {part}
+    </span>
+  ));
+}
 
 /** The timer, centered. Start, Pause and Resume share one button so focus stays put. */
 export function Home() {
@@ -61,7 +85,8 @@ export function Home() {
       ? strings.timer.resume
       : strings.timer.pause;
   const primaryAction = !open ? start : togglePause;
-  const primaryTone = counting ? tone.pause : tone.accent;
+  const primaryKey = open ? strings.keys.space : undefined;
+  const primaryLook = counting ? look.secondary : look.primary;
 
   return (
     // The group is pulled up by half the top bar on desktop, so it sits in the middle of the
@@ -72,7 +97,7 @@ export function Home() {
       {/* The negative margins trim the empty line space above and below Geist's digits
           (0.12em and 0.115em), so the digits themselves are what gets centered. */}
       <p className={`text-timer tabular -my-[0.12em] text-text text-center whitespace-nowrap`}>
-        {formatClock(open ? elapsed : 0, !open)}
+        <ClockFace text={formatClock(open ? elapsed : 0, !open)} />
       </p>
       {/* Read out once a minute instead of every second. */}
       <p className="sr-only" aria-live="polite">
@@ -84,17 +109,19 @@ export function Home() {
           type="button"
           onClick={primaryAction}
           disabled={pending !== undefined}
-          className={`${buttonClass} ${primaryTone}`}
+          className={`${base} ${primaryLook}`}
         >
           {primaryLabel}
+          {primaryKey && <Key>{primaryKey}</Key>}
         </button>
         {open && (
           <button
             type="button"
             onClick={pressStop}
-            className={`${buttonClass} ${tone.danger} ${armed ? 'bg-danger/10 hover:bg-danger/15' : ''}`}
+            className={`${base} ${armed ? look.quietArmed : look.quiet}`}
           >
             {armed ? strings.timer.confirmStop : strings.timer.stop}
+            {!armed && <Key>{strings.keys.esc}</Key>}
           </button>
         )}
       </div>
