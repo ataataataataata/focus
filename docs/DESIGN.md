@@ -1,0 +1,318 @@
+# Odak — Tasarım Dokümanı
+
+> Ürün kararları `docs/PLAN.md` içinde. Bu doküman nasıl **görüneceğini** ve **hissettireceğini** anlatır.
+> Burada olmayan bir renk, boyut ya da animasyon kullanılmaz. Gerekirse önce buraya eklenir.
+
+---
+
+## 1. Tasarım ilkeleri
+
+1. **Siyah sessizlik:** Ekranın %90'ı boş ve siyah. Göz sadece sayaca gider.
+2. **Tek vurgu:** Renkli olan tek şey GitHub yeşili (çalışma) ve kırmızı (ihlal). Geri kalan her şey gri tonları.
+3. **Yorumsuz:** Arayüz konuşmaz. Etiketler, rakamlar, gerektiğinde kısa talimat. Ünlem, emoji, övgü ya da eleştiri yok (tek istisna: seri için 🔥).
+4. **Sakin hareket:** Animasyonlar sadece bir durumun değiştiğini anlatmak için var. Süs yok.
+5. **Dokunmadan anlaşılsın:** Kullanıcı sekme başlığına bakarak bile durumu bilmeli.
+
+---
+
+## 2. Dil ve metin kuralları
+
+- Kısa. Etiketler 1–3 kelime, talimatlar tek cümle.
+- Süre biçimi: 1 saatten azsa `42 dk`, fazlaysa `3 sa 40 dk`. Sayaçta `42:17` ya da `1:42:17`.
+- Tarih biçimi: `17 Aralık 2026`, kısa hali `17 Ara`.
+- Büyük harf yalnızca cümle başında. BÜYÜK HARFLE YAZILMIŞ başlık yok.
+- Bütün metinler i18n anahtarı ile yazılır (`tr` / `en`).
+
+**Temel metinler**
+
+| Yer | Türkçe | English |
+|---|---|---|
+| Ana buton | Başlat | Start |
+| Çalışırken | Durdur | Stop |
+| Mola | Mola | Break |
+| Molayı geç | Atla | Skip |
+| Bugün | Bugün | Today |
+| Seri | 🔥 12 | 🔥 12 |
+| Eklenti yok | Koruma kapalı · Eklentiyi kur | Protection off · Install extension |
+| Eklenti koptu | Eklenti bağlantısı yok | Extension disconnected |
+| Ders seçilmemiş | Genel | General |
+| Uyarı perdesi başlık | Dikkat dağıtıcı site | Distracting site |
+| Uyarı perdesi talimat | Turun devam etmesi için sekmeyi kapat. | Close this tab to keep your session. |
+| Uyarı perdesi buton | Sekmeyi kapat | Close tab |
+| İhlal sonrası | Tur durdu · 25 dk silindi | Session stopped · 25 min removed |
+| Boş ısı haritası | Henüz kayıt yok | No sessions yet |
+| Başka sekmede | Sayaç başka bir sekmede açık | Timer is open in another tab |
+| Buraya al | Bu sekmeye al | Use this tab |
+| Bugünün turları | Bugünün turları | Today's sessions |
+| Ayar kilidi | Çalışırken değiştirilemez | Locked while a session is running |
+
+---
+
+## 3. Tasarım tokenları
+
+### Renkler
+| Token | Değer | Kullanım |
+|---|---|---|
+| `--bg` | `#000000` | Sayfa arka planı |
+| `--surface` | `#0a0a0a` | Kartlar, ayar grupları |
+| `--surface-2` | `#141414` | Hover, girdi alanları |
+| `--border` | `#1f1f1f` | Çizgiler ve kenarlıklar |
+| `--border-strong` | `#2e2e2e` | Odaklanmış girdi, ayırıcılar |
+| `--text` | `#ededed` | Ana yazı, sayaç |
+| `--text-2` | `#a1a1a1` | İkincil yazı |
+| `--muted` | `#808080` | Etiketler, ipuçları |
+| `--accent` | `#39d353` | Çalışıyor durumu, aktif öğe, birincil buton kenarı |
+| `--danger` | `#ff4d4f` | İhlal, silinen süre, tehlikeli işlem |
+| `--warn` | `#f5a524` | Uyarı geri sayımı, "koruma kapalı" |
+| `--heat-0` | `#161b22` | Isı haritası: 0 |
+| `--heat-1` | `#0e4429` | 1 saatten az |
+| `--heat-2` | `#006d32` | 1–2 sa |
+| `--heat-3` | `#26a641` | 2–4 sa |
+| `--heat-4` | `#39d353` | 4 saatten fazla |
+
+Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:1, `--text-2` ≈ 8:1). Yeni renk eklenirse araçla kontrol edilir.
+
+### Tipografi
+- **Arayüz:** Inter (400, 500, 600)
+- **Rakamlar:** JetBrains Mono (200 sayaç, 400 diğer rakamlar), her zaman `font-variant-numeric: tabular-nums`. Rakamlar değişirken genişlik oynamaz.
+- Fontlar siteyle birlikte sunulur (woff2, Latin + Latin Extended, Türkçe karakterler dahil).
+
+| Token | Boyut / satır | Kullanım |
+|---|---|---|
+| `--fs-timer` | `clamp(88px, 17vw, 220px)` / 1, ağırlık 200, harf aralığı −0.02em | Odak ekranı sayacı |
+| `--fs-timer-home` | `clamp(56px, 9vw, 96px)` / 1, ağırlık 200 | Ana sayfa sayacı |
+| `--fs-xl` | 28 / 34, 600 | Sayfa başlıkları |
+| `--fs-lg` | 20 / 28, 500 | Kart başlıkları, büyük rakamlar |
+| `--fs-md` | 15 / 22, 400 | Gövde |
+| `--fs-sm` | 13 / 18, 400 | Etiketler, ipuçları |
+| `--fs-xs` | 11 / 14, 500, harf aralığı 0.02em | Grafik eksenleri |
+
+### Boşluk, köşe, çizgi
+- Boşluk ölçeği (4 px tabanlı): `4, 8, 12, 16, 24, 32, 48, 64, 96`
+- Köşe yarıçapı: Kart 12 px, buton ve girdi 10 px, hap/rozet 999 px, ısı haritası hücresi 2 px
+- Çizgi: Her yerde 1 px `--border`
+- **Gölge yok.** Derinlik sadece `--surface` tonlarıyla verilir.
+
+### Hareket
+| Token | Değer | Kullanım |
+|---|---|---|
+| `--ease` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Her şey |
+| `--t-fast` | 120 ms | Hover, basma |
+| `--t-base` | 220 ms | Panel açılma, sekme geçişi |
+| `--t-slow` | 600 ms | Odak ekranına giriş/çıkış |
+
+`prefers-reduced-motion: reduce` olunca bütün geçişler 0 ms'ye iner, solma efektleri kalkar.
+
+---
+
+## 4. Yerleşim
+
+- Masaüstü içerik genişliği en fazla **960 px**, ortalı. Odak ekranı tam ekrandır.
+- Kırılma noktaları: `< 640` mobil (tek sütun), `640–1024` tablet, `> 1024` masaüstü.
+- Üst çubuk (odak ekranı hariç her sayfada): solda logo/isim, ortada `Ana sayfa · Geçmiş · Ayarlar`, sağda eklenti durumu noktası. Yükseklik 56 px, alt çizgi `--border`.
+- Mobilde gezinme altta 3 ikonlu çubuk olur.
+- Ana sayfanın sağında v1.2'deki Çalışma Masası için **yer ayrılmaz**, ama yerleşim tek sütundan iki sütuna kolayca geçebilecek şekilde kurulur (CSS grid).
+
+---
+
+## 5. Ekranlar
+
+### 5.1 Ana sayfa (boşta)
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Odak            Ana sayfa · Geçmiş · Ayarlar          ● bağlı │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│   Bugün                                             🔥 12    │
+│   3 sa 40 dk                                                 │
+│                                                              │
+│                         0:00:00                              │
+│                                                              │
+│              [ Serbest | Pomodoro ]    Ders: Genel ▾         │
+│                                                              │
+│                      ┌──────────────┐                        │
+│                      │    Başlat    │                        │
+│                      └──────────────┘                        │
+│                                                              │
+│   Bugünün turları                                            │
+│   14:00 – 15:10   Genel       1 sa 10 dk                     │
+│   11:00 – 11:25   Fizik       0 dk · instagram.com · −25 dk  │
+│   09:10 – 10:40   Matematik   1 sa 30 dk                     │
+│                                                              │
+│   Son 12 hafta                                               │
+│   ▪▪▪▪▪▪▪▪▪▪▪▪                                               │
+│   ▪▪▪▪▪▪▪▪▪▪▪▪   (7 × 12 mini ısı haritası)  Tümü →          │
+│   ▪▪▪▪▪▪▪▪▪▪▪▪                                               │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+```
+- "Bugün" `--fs-sm --muted`, süre `--fs-lg` JetBrains Mono.
+- 🔥 seri sağ üstte, `--fs-sm --text-2`. Seri 0 ise gizlenir.
+- Mod seçici: iki parçalı hap, seçili parça `--surface-2` zemin ve `--text`, diğeri `--muted`.
+- Ders seçici: açılır menü. En altta "Dersleri düzenle" linki ayarlara gider.
+- **Başlat butonu:** 200 × 56 px, `--surface` zemin, 1 px `--accent` kenar, `--text` yazı. Hover'da zemin `--surface-2`. Klavye: `Enter` ya da `Space`.
+- Eklenti yoksa "● bağlı" yerine `--warn` renkli "Koruma kapalı · Eklentiyi kur" yazar.
+- **Bugünün turları:** Başlık `--fs-sm --muted`. Satırlar `--fs-sm`, saatler ve süreler JetBrains Mono, ders adının solunda 6 px ders rengi noktası. Sıfırlanan satırda alan adı ve `−25 dk` `--danger`. Satırlar arası 8 px, çizgi yok. 8'den fazla tur varsa ilk 8 gösterilir, altında `+3 tur daha` (`--muted`, tıklanınca liste açılır). Liste tıklanamaz.
+
+### 5.2 Odak ekranı (çalışıyor)
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                                                              │
+│                                                              │
+│                                                              │
+│                        1:42:17                               │
+│                                                              │
+│                   Matematik · Serbest                        │
+│                                                              │
+│                                                              │
+│                                                              │
+│                         Durdur                    ⛶          │
+└──────────────────────────────────────────────────────────────┘
+```
+- Başlat'a basınca: Üst çubuk ve ana sayfa öğeleri `--t-slow` sürede solar, sayaç `--fs-timer-home` boyutundan `--fs-timer` boyutuna büyür. Sayfa yönlendirmesi değil, aynı sayfada durum geçişidir (`/focus` adresi korunur).
+- Sayaç `--text`, alt satır `--fs-sm --muted`.
+- **Fare 3 saniye hareketsiz kalırsa** alt satır, Durdur ve tam ekran düğmesi `--t-slow` sürede kaybolur, imleç gizlenir. Fare kıpırdayınca `--t-base` sürede geri gelir.
+- Pomodoro'da sayaç **geri** sayar ve ekranın en altında 2 px yüksekliğinde `--accent` ilerleme çizgisi olur. Serbest modda çizgi yoktur.
+- İki nokta yanıp sönmez.
+- Klavye: `Space` ya da `Esc` → Durdur onayı. Tek tuşla yanlışlıkla durdurmamak için Durdur'a ilk basışta buton "Durdurmak için tekrar bas" olur, 3 saniye içinde ikinci basış durdurur.
+- `⛶` tam ekran (Fullscreen API).
+
+### 5.3 Mola ekranı (Pomodoro)
+
+```
+                         Mola
+                         4:12
+                     Tur 2 / 4 tamam
+                         Atla
+```
+- Odak ekranıyla aynı yerleşim. Sayaç `--text-2` (biraz sönük), "Mola" etiketi üstte `--fs-sm`.
+- Mola bitince ekran ana sayfaya döner. Başlat butonu **ince bir nabız** (kenar opaklığı 0.4 ↔ 1, 2 saniye döngü) ile beklediğini belli eder. Reduced-motion'da nabız yok.
+
+### 5.4 Uyarı perdesi (eklenti, dikkat dağıtıcı sitenin üstünde)
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                                                              │
+│                   Dikkat dağıtıcı site                       │
+│                     instagram.com                            │
+│                                                              │
+│                          17                                  │
+│                                                              │
+│          Turun devam etmesi için sekmeyi kapat.              │
+│                                                              │
+│                  ┌──────────────────┐                        │
+│                  │  Sekmeyi kapat   │                        │
+│                  └──────────────────┘                        │
+│                                                              │
+│  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ (azalan çizgi) │
+└──────────────────────────────────────────────────────────────┘
+```
+- Tam ekran, `--bg` %96 opak. Arkadaki site hafifçe seçilir ama kullanılamaz: tıklama, kaydırma ve klavye engellenir.
+- Geri sayım rakamı `--warn`, JetBrains Mono 200, 120 px.
+- En altta ekran genişliğinde 2 px `--warn` çizgi, süre boyunca sağdan sola kısalır.
+- "Sekmeyi kapat" sekmeyi kapatır (`chrome.tabs.remove`).
+- **İhlal olunca:** Rakam ve çizgi `--danger` olur, içerik `--t-base` sürede değişir:
+  ```
+                         Tur durdu
+                       25 dk silindi
+                       [ Sekmeyi kapat ]
+  ```
+  Perde açık kalır, sayfa kullanılamaz. Kullanıcı sekmeyi kapatır.
+- **Teknik:** Perde `closed` modda bir **Shadow DOM** içinde çizilir. Kendi fontu ve stilleri vardır, sitenin CSS'inden etkilenmez. `z-index: 2147483647`. Site perdeyi DOM'dan silerse eklenti yeniden ekler (`MutationObserver`).
+
+### 5.5 İhlal sonrası site (odak sitesinde)
+
+Kullanıcı odak sitesine döndüğünde ana sayfa normal görünür. Bugünün süresinin altında bir kerelik, `--danger` renkli küçük bir satır olur: `Tur durdu · instagram.com · 25 dk silindi`. Satır sağdaki `×` ile kapatılır. Sayfanın kenarlarında 900 ms süren hafif bir kırmızı iç parlama görünür (inset kenar, opaklık 0 → 0.35 → 0). Reduced-motion'da parlama yok.
+
+### 5.6 Geçmiş
+
+```
+Geçmiş
+─────────────────────────────────────────────────────────────
+ Bu yıl 412 sa · 187 aktif gün · 🔥 12 · En uzun 34
+ [ 53 × 7 ısı haritası ............................... ]
+  Az ▪▪▪▪▪ Çok
+
+ Aylar
+ Aralık 2026   62 sa 10 dk   24 gün   ort. 2 sa 00 dk
+ Kasım 2026    48 sa 30 dk   21 gün   ort. 1 sa 37 dk
+ Ekim 2026     31 sa 05 dk   15 gün   ort. 1 sa 00 dk
+
+ Haftalık                          En verimli saatler
+ Bu hafta  14 sa 20 dk             Pzt ░░▒▓▓░░░░▒▒░ ...
+ Geçen     11 sa 05 dk             Sal ░░▒▓█▓░░░▒▒░ ...
+ Ortalama   2 sa 03 dk             ...  (7 × 24 ızgara)
+ En çok    Salı                     00   06   12   18
+ [ son 8 hafta çubuk grafik ]
+
+ Dikkat dağıtıcılar · son 30 gün   Dersler   [Bu hafta ▾]
+ instagram.com     12 uyarı · 2 ihlal · 50 dk   Matematik ██████ 6 sa
+ youtube.com/shorts 5 uyarı · 0 ihlal           Fizik     ████   4 sa
+ x.com              3 uyarı · 1 ihlal · 25 dk   Genel     ██     2 sa
+```
+- Masaüstünde iki sütunlu ızgara, mobilde tek sütun. Her bölüm bir `--surface` kart.
+- **Isı haritası hücresi:** 11 × 11 px, 3 px boşluk, köşe 2 px. Ay adları üstte, `Pzt / Çar / Cum` solda (`--fs-xs --muted`). Hover'da hücrede 1 px `--text-2` kenar ve ipucu kutusu. Klavyeyle ok tuşlarıyla gezilebilir.
+- **Aylar (v0'da var):** Isı haritasının hemen altında, tam genişlik `--surface` kart. Her satır `--fs-md`, rakamlar JetBrains Mono ve sağa hizalı sütunlar, ay adı `--text`, diğerleri `--text-2`. İçinde bulunulan ayın satırında ay adının yanında küçük `--accent` nokta. 12'den fazla ay varsa ilk 12 gösterilir, altında `Tümünü göster`.
+- **En verimli saatler** aynı yeşil seviyeleri kullanır (göreceli: en yüksek hücre = `--heat-4`).
+- **Çubuk grafikler:** `--heat-3` dolgu, köşe 2 px, eksen çizgisi yok, sadece taban çizgisi `--border`. Değer etiketleri çubuğun üstünde `--fs-xs`.
+- **Dikkat dağıtıcılarda** ihlal sayısı ve silinen süre `--danger`, diğerleri `--text-2`.
+- **Ders renkleri:** 8 renklik sabit palet (sönük tonlar, yeşille karışmayacak): `#7aa2f7 #bb9af7 #e0af68 #f7768e #7dcfff #9ece6a #ff9e64 #c0caf5`
+- **Boş durum:** Isı haritası `--heat-0` hücrelerle çizilir, ortasında `Henüz kayıt yok` (`--muted`). Diğer kartlarda tek satır `—`.
+
+### 5.7 Ayarlar
+
+- Tek sütun, en fazla 640 px. Her bölüm bir başlık (`--fs-lg`) ve altında `--surface` kart.
+- **Sıkılık** üç seçenekli kart grubu olarak gösterilir. Her kartta: isim, "Uyarı 20 sn · Ceza son 25 dk". Seçili kartta 1 px `--accent` kenar.
+- **Dikkat dağıtıcılar:** Satır listesi (alan adı + sağda `×`), altta "Site ekle" girdisi. Geçersiz girdi `--danger` kenar ve tek satır açıklama gösterir.
+- **Tehlikeli işlemler** (tümünü sil) en altta, `--danger` metinli buton. Onay penceresinde "SİL" yazdırılır.
+- **Kilitli bölüm (çalışırken):** Kart %40 opaklık, başlığın yanında küçük kilit ikonu ve `Çalışırken değiştirilemez` (`--fs-sm --muted`). Girdiler `disabled`.
+- Değişiklikler anında kaydedilir. "Kaydet" butonu yok. Kaydedildiğinde sağ altta 1.5 saniyelik küçük bir `Kaydedildi` göstergesi çıkar.
+
+### 5.8 Eklenti açılır penceresi
+
+320 × 200 px, aynı tokenlar:
+```
+Odak                         v1.0.0
+● Siteye bağlı
+Durum: Çalışıyor · 1:42:17
+Gizli pencere izni: Yok  (Nasıl açılır?)
+```
+
+---
+
+## 6. Sekme başlığı ve favicon
+
+| Durum | Başlık | Favicon |
+|---|---|---|
+| Boşta | `Odak` | Gri halka |
+| Çalışıyor | `1:42:17 · Odak` | Yeşil dolu daire |
+| Mola | `Mola 4:12 · Odak` | Gri dolu daire |
+| Mola bitti (bekliyor) | `● Başlat · Odak` | Yeşil halka |
+
+- Başlık her saniye güncellenir (arka planda tarayıcı yavaşlatsa da zaman damgasından doğru hesaplanır).
+- Favicon 32 × 32 canvas ile çizilir, sadece durum değişince güncellenir.
+
+---
+
+## 7. Bileşen durumları
+
+Her etkileşimli bileşen için: normal, hover, basılı, klavye odağı, devre dışı.
+- **Klavye odağı:** 2 px `--accent` dış çizgi, 2 px boşluk (`outline-offset`). Hiçbir yerde `outline: none` bırakılmaz.
+- **Devre dışı:** %40 opaklık, `cursor: not-allowed`.
+- **Başka sekmede lider varken:** Butonlar devre dışı, üstte `Sayaç başka bir sekmede açık · Bu sekmeye al`.
+
+---
+
+## 8. Erişilebilirlik
+- Bütün işlemler klavyeyle yapılabilir. Tab sırası görsel sırayla aynıdır.
+- Sayaç ekran okuyucuya her saniye değil, **dakikada bir** okunur (`aria-live="polite"`, ayrı gizli öğe).
+- Isı haritası hücrelerinde `aria-label="17 Aralık 2026, 3 saat 40 dakika"`.
+- Uyarı perdesi `role="alertdialog"`, açılınca odak "Sekmeyi kapat" butonuna gider.
+- Dokunma hedefleri en az 44 × 44 px.
+
+---
+
+## 9. Logo ve ikon (taslak)
+Basit bir halka ve içinde dolu bir nokta: "odak noktası". Tek renk (`--text` ya da `--accent`). Favicon ile aynı dil. Kalıcı isim seçilince son hali verilir.
