@@ -1,4 +1,4 @@
-# CLAUDE.md — Odak
+# CLAUDE.md — Focus
 
 Üniversite öğrencileri için odak uygulaması: siyah temalı web sitesi + dikkat dağıtıcı siteleri yakalayan tarayıcı eklentisi.
 
@@ -54,12 +54,12 @@ Ayrıntılar `docs/PLAN.md` bölüm 10'da. Kısaca:
 - **Veriye sadece `packages/core/storage.ts` içindeki `Storage` arayüzü üzerinden eriş.** Bileşenler ve store'lar Dexie'yi doğrudan import etmez (K31).
 - **Hiçbir şeyi yayınlama.** Yayın (deploy) iş akışı M7'ye kadar yok. CI sadece test eder (K32).
 - **Ses yok, tarayıcı bildirimi yok, motivasyon cümlesi yok** (Karar Kaydı K15, K21, K22).
-- Arayüz metinleri i18n anahtarlarıyla yazılır (v0'da sadece `tr`, `en` M7'de). Metinler `docs/DESIGN.md` bölüm 2'deki tablodan gelir.
+- **Arayüz tamamen İngilizce** (K36). Bütün metinler `apps/web/src/strings.ts` içinde toplanır, bileşenlere gömülmez. Metinler `docs/DESIGN.md` bölüm 2'deki tablonun English sütunundan gelir. Dokümanlar Türkçe olsa da kod, yorumlar, commit'ler, PR'lar ve Issue'lar İngilizce yazılır.
 - Renk, boyut, boşluk ve animasyon sadece `docs/DESIGN.md` bölüm 3'teki tokenlardan gelir. Gölge yok.
 - Erişilebilirlik: Klavyeyle tam kullanım, görünür odak çerçevesi, `prefers-reduced-motion` desteği.
 - Eklenti: Sadece odak sitesinin origin'inden (ve geliştirmede `localhost`'tan) mesaj kabul et. Ziyaret edilen adresleri kaydetme ya da gönderme. Sadece eşleşen dikkat dağıtıcı alan adını ilet.
 
 ## Kod stili
 - Küçük, tek işi yapan bileşenler ve fonksiyonlar
-- Kod içi isimler İngilizce, kullanıcı metinleri i18n'de
+- Kod içi isimler İngilizce, kullanıcı metinleri `strings.ts` içinde
 - Yorumlar "neden"i açıklar

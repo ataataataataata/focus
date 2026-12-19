@@ -1,6 +1,6 @@
-# Odak — Ders Çalışma ve Odak Uygulaması: Ürün ve Teknik Plan
+# Focus — Ders Çalışma ve Odak Uygulaması: Ürün ve Teknik Plan
 
-> Çalışma adı **"Odak"** (kalıcı isim henüz seçilmedi). Bu doküman ürünün **tek doğru kaynağıdır**.
+> Uygulamanın adı **"Focus"**. Arayüz tamamen **İngilizce** (K36). Bu doküman ürünün **tek doğru kaynağıdır**.
 > Tasarım ayrıntıları `docs/DESIGN.md` dosyasındadır.
 > Bir karar değişirse önce **Karar Kaydı** (bölüm 2) güncellenir, sonra kod.
 
@@ -60,6 +60,7 @@ Kullanıcıyla birlikte verilen kararlar. Kod bunlarla çelişemez.
 | K33 | Önce v0 | Önce sadece geliştiricinin kullanacağı küçük v0 (bölüm 9). 2 hafta gerçek kullanım ve değerlendirmeden sonra v1. |
 | K34 | Çalışma düzeni | Claude Code Issue başına bir kez plan onayı alır, sonra sormadan bitirip PR bırakır. Kullanıcı ders molalarında inceler. |
 | K35 | Aylık toplamlar | Geçmiş sayfasında aylık toplam, çalışılan gün sayısı ve günlük ortalama listesi. v0'da var. |
+| K36 | Dil ve isim | Uygulamanın adı **Focus**. Arayüz **sadece İngilizce**, dil ayarı yok. Saat 24 saatlik (`14:05`), tarih `Dec 17, 2026`, süre `3h 40m`, hafta pazartesi başlar. |
 
 ---
 
@@ -145,10 +146,10 @@ Hepsi **Geçmiş** sayfasında. Ana sayfada sadece bugünün süresi, seri, **bu
 
 0. **Bugünün turları (ana sayfa, K28):** Bugün (04:00'ten beri) yapılan turlar, en yenisi üstte. Her satırda başlangıç–bitiş saati, ders, sayılan süre. Sıfırlanan turlarda ayrıca alan adı ve silinen süre görünür. Mola satırları gösterilmez. Hiç tur yoksa liste gizlenir. Tıklanamaz, düzenlenemez.
 
-1. **Aylık toplamlar (K35, v0'da var):** Isı haritasının altında, en yeni ay üstte, kayıt olan her ay için bir satır: `Aralık 2026 · 62 sa 10 dk · 24 gün · günlük ort. 2 sa 00 dk`. Gün sayısı = o ay çalışılan gün. Günlük ortalama = ay toplamı ÷ ayın takvim günü sayısı (içinde bulunulan ay için bugüne kadar geçen gün). Ay, 04:00 gün sınırına göre belirlenir. Sadece rakam, yorum yok.
+1. **Aylık toplamlar (K35, v0'da var):** Isı haritasının altında, en yeni ay üstte, kayıt olan her ay için bir satır: `December 2026 · 62h 10m · 24 days · 2h 00m/day`. Gün sayısı = o ay çalışılan gün. Günlük ortalama = ay toplamı ÷ ayın takvim günü sayısı (içinde bulunulan ay için bugüne kadar geçen gün). Ay, 04:00 gün sınırına göre belirlenir. Sadece rakam, yorum yok.
 1. **Isı haritası:** Son 365 gün, 53 sütun × 7 satır. Kaydedilen süreyi (`durationSec`) sayar.
    - Seviyeler: 0 · 1 saatten az · 1–2 sa · 2–4 sa · 4 saatten fazla
-   - Üzerine gelince: "17 Aralık 2026 · 3 sa 40 dk · 6 tur"
+   - Üzerine gelince: "Dec 17, 2026 · 3h 40m · 6 sessions"
    - Üstte: toplam süre (yıl), aktif gün sayısı, mevcut seri, en uzun seri
 2. **Haftalık özet:** Bu hafta, geçen hafta, günlük ortalama, en çok çalışılan gün. Pazartesi–Pazar, son 8 hafta çubuk grafikte.
 3. **En verimli saatler:** 7 gün × 24 saat ızgara. Her hücre o gün ve saatte toplam ne kadar çalışıldığını gösterir (son 8 hafta).
@@ -228,10 +229,9 @@ Tek sayfa, bölümlere ayrılmış, başka ayar yok.
 2. **Sıkılık:** Hafif / Dengeli / Sert (tablo halinde ne yaptıkları gösterilir).
 3. **Dikkat dağıtıcılar:** Liste düzenleme.
 4. **Dersler:** Ekle, yeniden adlandır, arşivle. Arşivlenen ders seçimde görünmez ama geçmişte kalır. Silme yok (K8).
-5. **Dil:** Türkçe / English
-6. **Eklenti:** Durum, sürüm, gizli pencere izni, kurulum linki
-7. **Veri:** Dışa aktar, içe aktar, tümünü sil
-8. **Hakkında:** Gizlilik açıklaması, kaynak kod linki, hata bildirme (GitHub Issues)
+5. **Eklenti:** Durum, sürüm, gizli pencere izni, kurulum linki
+6. **Veri:** Dışa aktar, içe aktar, tümünü sil
+7. **Hakkında:** Gizlilik açıklaması, kaynak kod linki, hata bildirme (GitHub Issues)
 
 ---
 
@@ -282,7 +282,6 @@ interface Settings {
   pomodoro: { focusMin: number; shortMin: number; longMin: number; longEvery: number };
   profile: "light" | "balanced" | "strict";
   distractions: string[];
-  language: "tr" | "en";
   lastSubjectId?: string;
 }
 ```
@@ -315,7 +314,7 @@ focus/
 ```
 
 - TypeScript (strict), React, Vite, Tailwind CSS (tokenlar CSS değişkeni)
-- Zustand, Dexie, react-i18next (TR varsayılan, EN)
+- Zustand, Dexie. Çeviri kütüphanesi yok: bütün arayüz metinleri tek dosyada (`apps/web/src/strings.ts`, İngilizce), bileşenlere gömülmez (K36)
 - vite-plugin-pwa (kurulabilir, çevrimdışı)
 - WXT (eklenti)
 - Grafikler: Kütüphane yerine elle SVG. Isı haritaları ve çubuklar basit, kütüphane gereksiz ağırlık.
@@ -338,12 +337,12 @@ focus/
 
 Her aşama ayrı Milestone, içindeki her iş ayrı Issue ve PR'dır. Aşama bitince `docs/PROGRESS.md` güncellenir.
 
-### v0: Kendim için (yerel, sadece Chrome, sadece Türkçe)
+### v0: Kendim için (yerel, sadece Chrome)
 
-v0'da **olmayanlar:** Pomodoro, ders seçimi, Hafif/Sert profiller (sadece Dengeli), Geçmiş istatistikleri (haftalık, saatler, dikkat dağıtıcılar, dersler), Firefox, İngilizce çeviri, PWA, içe aktarma. Yine de metinler baştan i18n anahtarlarıyla (`tr`) yazılır, tasarım tokenları ve temel erişilebilirlik baştan uygulanır, durum makinesi Pomodoro eklenebilecek şekilde kurulur.
+v0'da **olmayanlar:** Pomodoro, ders seçimi, Hafif/Sert profiller (sadece Dengeli), Geçmiş istatistikleri (haftalık, saatler, dikkat dağıtıcılar, dersler), Firefox, PWA, içe aktarma. Yine de metinler baştan `strings.ts` içinde toplanır, tasarım tokenları ve temel erişilebilirlik baştan uygulanır, durum makinesi Pomodoro eklenebilecek şekilde kurulur.
 
 **M0: Kurulum**
-Monorepo, TypeScript, lint, Prettier, Vitest, CI (sadece test), boş site iskeleti, tasarım tokenları ve fontlar, `core/storage` arayüzü (K31), i18n altyapısı. Boş `docs/PROGRESS.md`, `docs/TESTING.md`, `CHANGELOG.md`. GitHub'da **v0 Milestone'ları (M0–M3)** ve Issue'ları.
+Monorepo, TypeScript, lint, Prettier, Vitest, CI (sadece test), boş site iskeleti, tasarım tokenları ve fontlar, `core/storage` arayüzü (K31), `strings.ts`. Boş `docs/PROGRESS.md`, `docs/TESTING.md`, `CHANGELOG.md`. GitHub'da **v0 Milestone'ları (M0–M3)** ve Issue'ları.
 ✅ `pnpm dev` yerelde çalışır, `pnpm test` geçer, PR'da GitHub testleri yeşil. **Hiçbir şey yayınlanmaz.**
 
 **M1: Sayaç (Serbest mod)**
@@ -383,7 +382,7 @@ Geçmiş sayfası: haftalık özet, en verimli saatler, dikkat dağıtıcılar, 
 ✅ Sahte veriyle bütün bölümler doğru.
 
 **M7: Cila ve v1 yayını**
-Firefox desteği, İngilizce çeviri, PWA, erişilebilirlik denetimi, boş ve hata durumları, Hakkında/Gizlilik, eklenti kurulum sayfası, Lighthouse ≥ 95. **Yayın:** Elle tetiklenen GitHub Pages iş akışı, ilk yayın, `v1.0.0` etiketi ve eklenti zip'iyle GitHub Release.
+Firefox desteği, PWA, erişilebilirlik denetimi, boş ve hata durumları, Hakkında/Gizlilik, eklenti kurulum sayfası, Lighthouse ≥ 95. **Yayın:** Elle tetiklenen GitHub Pages iş akışı, ilk yayın, `v1.0.0` etiketi ve eklenti zip'iyle GitHub Release.
 ✅ Yeni biri siteyi açıp eklentiyi kurarak 5 dakikada kullanmaya başlayabiliyor.
 
 **Sonra:** v1.1 Hesap + senkron · v1.2 Çalışma Masası · v2 Linux uygulaması (bölüm 3)
