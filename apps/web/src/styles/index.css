@@ -1,0 +1,29 @@
+@import './fonts.css';
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-text);
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+  }
+
+  /* Visible keyboard focus everywhere (DESIGN section 7). Never remove the outline. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Numbers never change width while they update. */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
