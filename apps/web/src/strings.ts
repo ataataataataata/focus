@@ -27,13 +27,10 @@ export const strings = {
     otherTab: 'Timer is open in another tab',
     useThisTab: 'Use this tab',
   },
+  // Shortcut hints, shown as tooltips only.
   keys: {
     space: 'Space',
     esc: 'Esc',
-  },
-  status: {
-    focusing: 'Focusing',
-    paused: 'Paused',
   },
   home: {
     today: 'Today',
@@ -43,7 +40,7 @@ export const strings = {
     viewAll: 'View all →',
   },
   extension: {
-    missing: 'Protection off · Install extension',
+    missing: 'Protection off',
     disconnected: 'Extension disconnected',
     connected: 'connected',
   },

@@ -1,12 +1,12 @@
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 
-/** Timer face: `42:17`, or `1:42:17` from one hour. `alwaysHours` gives `0:00:00` (idle home). */
-export function formatClock(totalSec: number, alwaysHours = false): string {
+/** Timer face: always `H:MM:SS` (`0:00:01`, `1:42:17`), so the width never changes. */
+export function formatClock(totalSec: number): string {
   const sec = Math.max(0, Math.floor(totalSec));
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
   const s = sec % 60;
-  return h > 0 || alwaysHours ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`;
+  return `${h}:${pad2(m)}:${pad2(s)}`;
 }
 
 /** Totals: `42m`, or `3h 40m` from one hour. Seconds are dropped, never rounded up. */

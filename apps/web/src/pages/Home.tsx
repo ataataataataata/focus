@@ -7,38 +7,15 @@ import { strings } from '../strings';
 import { selectFocusing, selectPaused, selectSessionOpen, useTimer } from '../timer';
 
 const base =
-  'rounded-control h-12 shrink-0 border px-6 text-md font-medium whitespace-nowrap transition-colors duration-(--t-fast) ease-app disabled:cursor-not-allowed disabled:opacity-40';
+  'rounded-control bg-surface hover:bg-surface-2 h-12 w-36 shrink-0 border text-md font-medium whitespace-nowrap transition-colors duration-(--t-fast) ease-app disabled:cursor-not-allowed disabled:opacity-40';
 
-// One main action, one calm secondary, one quiet Stop. Color says what a button does:
-// green moves forward, Stop turns red only when it is about to end the session.
-const look = {
-  primary: 'border-accent bg-accent text-bg hover:bg-accent/90',
-  secondary: 'border-border-strong bg-surface text-text hover:bg-surface-2',
-  quiet: 'text-text-2 hover:text-danger border-transparent',
-  quietArmed: 'border-danger bg-danger/10 text-danger hover:bg-danger/15',
+// All buttons look alike: dark box, 1 px colored border, same-colored text. The color says
+// what the button does.
+const tone = {
+  accent: 'border-accent text-accent',
+  pause: 'border-pause text-pause',
+  danger: 'border-danger text-danger',
 } as const;
-
-/** Keyboard hint inside a button. Screen readers get the key from the page, not the label. */
-function Key({ children }: { children: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="rounded-cell text-xs ml-2.5 border border-current px-1.5 py-px opacity-60 max-sm:hidden"
-    >
-      {children}
-    </span>
-  );
-}
-
-/** The clock with a quieter colon, so the digits are what you read. */
-function ClockFace({ text }: { text: string }) {
-  return text.split(':').map((part, index) => (
-    <span key={index}>
-      {index > 0 && <span className="text-muted">:</span>}
-      {part}
-    </span>
-  ));
-}
 
 /** The timer, centered. Start, Pause and Resume share one button so focus stays put. */
 export function Home() {
@@ -85,8 +62,8 @@ export function Home() {
       ? strings.timer.resume
       : strings.timer.pause;
   const primaryAction = !open ? start : togglePause;
-  const primaryKey = open ? strings.keys.space : undefined;
-  const primaryLook = counting ? look.secondary : look.primary;
+  const primaryTitle = open ? strings.keys.space : undefined;
+  const primaryTone = counting ? tone.pause : tone.accent;
 
   return (
     // The group is pulled up by half the top bar on desktop, so it sits in the middle of the
@@ -96,8 +73,10 @@ export function Home() {
       <h1 className="sr-only">{strings.nav.home}</h1>
       {/* The negative margins trim the empty line space above and below Geist's digits
           (0.12em and 0.115em), so the digits themselves are what gets centered. */}
-      <p className={`text-timer tabular -my-[0.12em] text-text text-center whitespace-nowrap`}>
-        <ClockFace text={formatClock(open ? elapsed : 0, !open)} />
+      <p
+        className={`text-timer tabular -my-[0.12em] text-center whitespace-nowrap ${paused ? 'text-pause' : 'text-text'}`}
+      >
+        {formatClock(open ? elapsed : 0)}
       </p>
       {/* Read out once a minute instead of every second. */}
       <p className="sr-only" aria-live="polite">
@@ -109,19 +88,21 @@ export function Home() {
           type="button"
           onClick={primaryAction}
           disabled={pending !== undefined}
-          className={`${base} ${primaryLook}`}
+          className={`${base} ${primaryTone}`}
+          title={primaryTitle}
+          aria-keyshortcuts={open ? 'Space' : undefined}
         >
           {primaryLabel}
-          {primaryKey && <Key>{primaryKey}</Key>}
         </button>
         {open && (
           <button
             type="button"
             onClick={pressStop}
-            className={`${base} ${armed ? look.quietArmed : look.quiet}`}
+            className={`${base} ${tone.danger} ${armed ? 'bg-danger/10 hover:bg-danger/15' : ''}`}
+            title={strings.keys.esc}
+            aria-keyshortcuts="Escape"
           >
             {armed ? strings.timer.confirmStop : strings.timer.stop}
-            {!armed && <Key>{strings.keys.esc}</Key>}
           </button>
         )}
       </div>

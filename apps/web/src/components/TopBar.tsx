@@ -1,7 +1,6 @@
 import { strings } from '../strings';
 import { ExtensionStatus } from './ExtensionStatus';
 import { MainNav } from './MainNav';
-import { SessionStatus } from './SessionStatus';
 import { TodayTotal } from './TodayTotal';
 
 export function TopBar() {
@@ -10,7 +9,6 @@ export function TopBar() {
       <span className="text-md font-semibold">{strings.appName}</span>
       <MainNav />
       <div className="flex items-center gap-4 sm:justify-self-end">
-        <SessionStatus />
         <TodayTotal />
         <ExtensionStatus />
       </div>

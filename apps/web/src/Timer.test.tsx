@@ -96,11 +96,11 @@ describe('running a session on the same screen', () => {
     renderApp();
     await startSession();
     expect(timerFace()).toHaveTextContent('0:00');
-    expect(document.title).toBe('0:00 · Focus');
+    expect(document.title).toBe('0:00:00 · Focus');
 
     await advance(65_000);
-    expect(timerFace()).toHaveTextContent('1:05');
-    expect(document.title).toBe('1:05 · Focus');
+    expect(timerFace()).toHaveTextContent('0:01:05');
+    expect(document.title).toBe('0:01:05 · Focus');
 
     await advance(2 * 3600 * 1000);
     expect(document.title).toBe('2:01:05 · Focus');
@@ -126,21 +126,20 @@ describe('running a session on the same screen', () => {
 });
 
 describe('pause and resume (K2)', () => {
-  it('freezes the time, keeps its color and marks the tab title', async () => {
+  it('freezes the time, turns it yellow and marks the tab title', async () => {
     renderApp();
     await startSession();
     await advance(10 * 60_000);
     await user.click(button(strings.timer.pause));
 
     expect(button(strings.timer.resume)).toBeInTheDocument();
-    expect(timerFace()).toHaveTextContent('10:00');
-    expect(timerFace()).toHaveClass('text-text'); // the clock keeps its color while paused
-    expect(timerFace()).not.toHaveClass('text-pause');
-    expect(document.title).toBe('⏸ 10:00 · Focus');
+    expect(timerFace()).toHaveTextContent('0:10:00');
+    expect(timerFace()).toHaveClass('text-pause'); // digits and colons turn yellow together
+    expect(document.title).toBe('⏸ 0:10:00 · Focus');
 
     await advance(5 * 60_000);
-    expect(timerFace()).toHaveTextContent('10:00');
-    expect(document.title).toBe('⏸ 10:00 · Focus');
+    expect(timerFace()).toHaveTextContent('0:10:00');
+    expect(document.title).toBe('⏸ 0:10:00 · Focus');
     expect(topBar().getByText('10m')).toBeInTheDocument();
     expect(stopButton()).toBeEnabled();
   });
@@ -153,32 +152,19 @@ describe('pause and resume (K2)', () => {
     await advance(30 * 60_000);
     await user.click(button(strings.timer.resume));
 
-    expect(timerFace()).toHaveTextContent('10:00');
+    expect(timerFace()).toHaveTextContent('0:10:00');
     expect(timerFace()).toHaveClass('text-text');
-    expect(document.title).toBe('10:00 · Focus');
+    expect(timerFace()).not.toHaveClass('text-pause');
+    expect(document.title).toBe('0:10:00 · Focus');
     await advance(2 * 60_000);
-    expect(timerFace()).toHaveTextContent('12:00');
+    expect(timerFace()).toHaveTextContent('0:12:00');
   });
 
-  it('shows Paused in yellow in the top bar, and Focusing in green while counting', async () => {
+  it('has no session status in the top bar, only the timer color tells', async () => {
     renderApp();
-    expect(topBar().queryByText(strings.status.focusing)).not.toBeInTheDocument();
-    expect(topBar().queryByText(strings.status.paused)).not.toBeInTheDocument();
-
     await startSession();
-    expect(topBar().getByText(strings.status.focusing)).toHaveClass('text-accent');
-    expect(topBar().queryByText(strings.status.paused)).not.toBeInTheDocument();
-
     await user.click(button(strings.timer.pause));
-    expect(topBar().getByText(strings.status.paused)).toHaveClass('text-pause');
-    expect(topBar().queryByText(strings.status.focusing)).not.toBeInTheDocument();
-
-    await user.click(button(strings.timer.resume));
-    expect(topBar().getByText(strings.status.focusing)).toBeInTheDocument();
-
-    await stopSession();
-    await settled(() => expect(button(strings.timer.start)).toBeInTheDocument());
-    expect(topBar().queryByText(strings.status.focusing)).not.toBeInTheDocument();
+    expect(topBar().queryByText(/Focusing|Paused/)).not.toBeInTheDocument();
   });
 
   it('is saved in the running state, so a pause survives a reload', async () => {
@@ -231,24 +217,28 @@ describe('pause and resume (K2)', () => {
 });
 
 describe('button looks', () => {
-  it('Start is the filled green main action, Pause calm, Stop quiet', async () => {
+  it('Start and Resume are green, Pause yellow, Stop red, all boxed alike', async () => {
     renderApp();
-    expect(button(strings.timer.start)).toHaveClass('bg-accent', 'text-bg');
+    expect(button(strings.timer.start)).toHaveClass('border-accent', 'text-accent');
 
     await startSession();
-    expect(button(/^Pause/)).toHaveClass('bg-surface', 'text-text');
-    expect(stopButton()).toHaveClass('text-text-2');
-    expect(stopButton()).not.toHaveClass('bg-danger/10');
+    expect(button(strings.timer.pause)).toHaveClass('border-pause', 'text-pause');
+    expect(stopButton()).toHaveClass('border-danger', 'text-danger');
+    expect(button(strings.timer.pause).className).toContain('w-36');
+    expect(stopButton().className).toContain('w-36');
 
-    await user.click(button(/^Pause/));
-    expect(button(strings.timer.resume)).toHaveClass('bg-accent', 'text-bg');
+    await user.click(button(strings.timer.pause));
+    expect(button(strings.timer.resume)).toHaveClass('border-accent', 'text-accent');
   });
 
-  it('shows the Space and Esc keys on the buttons', async () => {
+  it('shortcuts are only tooltips and aria-keyshortcuts, not text in the buttons', async () => {
     renderApp();
     await startSession();
-    expect(button(/^Pause/)).toHaveTextContent(strings.keys.space);
-    expect(stopButton()).toHaveTextContent(strings.keys.esc);
+    expect(button(strings.timer.pause)).toHaveTextContent(/^Pause$/);
+    expect(button(strings.timer.pause)).toHaveAttribute('aria-keyshortcuts', 'Space');
+    expect(button(strings.timer.pause)).toHaveAttribute('title', strings.keys.space);
+    expect(stopButton()).toHaveTextContent(/^Stop$/);
+    expect(stopButton()).toHaveAttribute('aria-keyshortcuts', 'Escape');
   });
 
   it('tints the Stop background red only while it waits for the second press', async () => {
@@ -261,14 +251,6 @@ describe('button looks', () => {
 
     await advance(3100);
     expect(stopButton()).not.toHaveClass('bg-danger/10');
-  });
-
-  it('the status indicator is left of Today', async () => {
-    renderApp();
-    await startSession();
-    const status = topBar().getByText(strings.status.focusing);
-    const today = topBar().getByText(strings.home.today);
-    expect(status.compareDocumentPosition(today) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 
@@ -300,7 +282,7 @@ describe('stopping', () => {
     expect(stopButton()).toHaveTextContent(strings.timer.confirmStop);
 
     await advance(3100);
-    expect(stopButton()).toHaveTextContent(/^Stop/);
+    expect(stopButton()).toHaveTextContent(/^Stop$/);
     await user.click(stopButton());
     expect(await savedRounds()).toHaveLength(0);
   });
