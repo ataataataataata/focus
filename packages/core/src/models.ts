@@ -2,7 +2,7 @@
 
 export type Mode = 'free' | 'pomodoro';
 export type Profile = 'light' | 'balanced' | 'strict';
-export type Phase = 'idle' | 'focus' | 'break';
+export type Phase = 'idle' | 'focus' | 'paused' | 'break';
 export type RoundStatus = 'completed' | 'stopped_early' | 'reset';
 
 /** A finished session. Records are append-only (K8). */
@@ -12,7 +12,8 @@ export interface Round {
   mode: Mode;
   startedAt: number; // ms epoch
   endedAt: number;
-  durationSec: number; // counted time, after any penalty
+  durationSec: number; // counted time, after any penalty and without paused time
+  pausedSec: number; // total paused time, 0 when never paused
   lostSec: number; // removed by a violation, otherwise 0
   status: RoundStatus;
   resetDomain?: string; // "instagram.com" | "extension"
@@ -38,6 +39,8 @@ export interface ActiveState {
   mode: Mode;
   roundId?: string;
   startedAt?: number;
+  pauseStartedAt?: number; // only while paused
+  pausedMs: number; // total of the pauses that already ended
   plannedSec?: number; // pomodoro focus or break length
   breakKind?: 'short' | 'long';
   pomodoroIndex: number; // 0..3, decides when the long break comes

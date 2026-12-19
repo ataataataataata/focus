@@ -41,6 +41,7 @@ describe('start', () => {
       mode: 'free',
       roundId: 'r1',
       startedAt: t(10),
+      pausedMs: 0,
       pomodoroIndex: 0,
       protected: true,
       subjectId: 's1',
@@ -95,6 +96,7 @@ describe('stop', () => {
         endedAt: t(10, 40),
         durationSec: 90 * 60,
         lostSec: 0,
+        pausedSec: 0,
         status: 'completed',
         profile: 'balanced',
         protected: true,
@@ -287,6 +289,7 @@ describe('violation', () => {
     const onBreak: ActiveState = {
       phase: 'break',
       mode: 'pomodoro',
+      pausedMs: 0,
       pomodoroIndex: 1,
       roundId: 'r1',
     };
@@ -310,5 +313,186 @@ describe('computePenalty', () => {
     expect(computePenalty(1500, 1500)).toEqual({ lostSec: 1500, countedSec: 0 });
     expect(computePenalty(0, 1500)).toEqual({ lostSec: 0, countedSec: 0 });
     expect(computePenalty(3600, Infinity)).toEqual({ lostSec: 3600, countedSec: 0 });
+  });
+});
+
+describe('pause and resume (K2)', () => {
+  const stop = (at: number): TimerEvent => ({ type: 'stop', at, profile: 'balanced' });
+  const violation = (at: number, penaltySec = 25 * 60): TimerEvent => ({
+    type: 'violation',
+    at,
+    roundId: 'r1',
+    domain: 'instagram.com',
+    penaltySec,
+    profile: 'balanced',
+  });
+  const pausedAt = (pauseAt: number) =>
+    run([startEvent(t(10)), { type: 'pause', at: pauseAt }]).state;
+
+  it('pause freezes the counted time, however late it is read', () => {
+    const paused = pausedAt(t(10, 20));
+    expect(paused).toMatchObject({ phase: 'paused', pauseStartedAt: t(10, 20), pausedMs: 0 });
+    expect(elapsedSec(paused, t(10, 20))).toBe(20 * 60);
+    expect(elapsedSec(paused, t(10, 50))).toBe(20 * 60);
+    expect(elapsedSec(paused, t(10) + 5 * HOUR)).toBe(20 * 60); // sleep while paused
+  });
+
+  it('resume continues from the frozen time and drops the paused time', () => {
+    const { state } = run([
+      startEvent(t(10)),
+      { type: 'pause', at: t(10, 20) },
+      { type: 'resume', at: t(10, 50) },
+    ]);
+    expect(state).toMatchObject({ phase: 'focus', pausedMs: 30 * MIN });
+    expect(state.pauseStartedAt).toBeUndefined();
+    expect(elapsedSec(state, t(10, 50))).toBe(20 * 60);
+    expect(elapsedSec(state, t(11, 0))).toBe(30 * 60);
+  });
+
+  it('adds up several pauses', () => {
+    const { state } = run([
+      startEvent(t(10)),
+      { type: 'pause', at: t(10, 10) },
+      { type: 'resume', at: t(10, 20) }, // 10 min paused
+      { type: 'pause', at: t(10, 30) },
+      { type: 'resume', at: t(10, 35) }, // 5 min paused
+    ]);
+    expect(state.pausedMs).toBe(15 * MIN);
+    expect(elapsedSec(state, t(10, 45))).toBe(30 * 60); // 45 min wall clock - 15 min paused
+  });
+
+  it('stop after a resume records counted and paused time', () => {
+    const { state, rounds } = run([
+      startEvent(t(10)),
+      { type: 'pause', at: t(10, 20) },
+      { type: 'resume', at: t(10, 50) },
+      stop(t(11, 0)),
+    ]);
+    expect(state).toEqual(idleState());
+    expect(rounds[0]).toMatchObject({
+      status: 'completed',
+      durationSec: 30 * 60,
+      pausedSec: 30 * 60,
+      lostSec: 0,
+      endedAt: t(11, 0),
+    });
+  });
+
+  it('stop while paused saves the round, including the pause that is still going on', () => {
+    const { state, rounds } = run([
+      startEvent(t(10)),
+      { type: 'pause', at: t(10, 20) },
+      stop(t(11, 0)),
+    ]);
+    expect(state).toEqual(idleState());
+    expect(rounds[0]).toMatchObject({
+      status: 'completed',
+      durationSec: 20 * 60,
+      pausedSec: 40 * 60,
+      endedAt: t(11, 0),
+    });
+  });
+
+  it('keeps counted + paused equal to the wall clock time', () => {
+    const { rounds } = run([
+      startEvent(t(10)),
+      { type: 'pause', at: t(10, 7, 30) },
+      { type: 'resume', at: t(10, 12, 30) },
+      { type: 'pause', at: t(10, 20) },
+      stop(t(10, 45)),
+    ]);
+    const round = rounds[0];
+    expect((round?.durationSec ?? 0) + (round?.pausedSec ?? 0)).toBe(45 * 60);
+  });
+
+  it('a new round after a pause starts clean', () => {
+    const { state } = run([
+      startEvent(t(10)),
+      { type: 'pause', at: t(10, 10) },
+      stop(t(10, 20)),
+      startEvent(t(11), { roundId: 'r2' }),
+    ]);
+    expect(state).toMatchObject({ phase: 'focus', pausedMs: 0, roundId: 'r2' });
+    expect(state.pauseStartedAt).toBeUndefined();
+  });
+
+  it('ignores a violation while paused: protection is off', () => {
+    const paused = pausedAt(t(10, 20));
+    const result = reduce(paused, violation(t(10, 40)));
+    expect(result.state).toBe(paused);
+    expect(result.round).toBeUndefined();
+  });
+
+  it('ignores pause when idle or already paused, and resume when not paused', () => {
+    const idle = idleState();
+    expect(reduce(idle, { type: 'pause', at: t(10) }).state).toBe(idle);
+    expect(reduce(idle, { type: 'resume', at: t(10) }).state).toBe(idle);
+
+    const paused = pausedAt(t(10, 20));
+    expect(reduce(paused, { type: 'pause', at: t(10, 30) }).state).toBe(paused);
+
+    const running = reduce(idleState(), startEvent(t(10))).state;
+    expect(reduce(running, { type: 'resume', at: t(10, 30) }).state).toBe(running);
+  });
+
+  it('a violation does not count paused time in E (penalty shorter than the round)', () => {
+    // 10:00 start, paused 10:10-10:40, violation 11:10. Counted = 10 + 30 = 40 min.
+    const { rounds } = run([
+      startEvent(t(10)),
+      { type: 'pause', at: t(10, 10) },
+      { type: 'resume', at: t(10, 40) },
+      violation(t(11, 10)),
+    ]);
+    expect(rounds[0]).toMatchObject({
+      status: 'reset',
+      durationSec: 15 * 60,
+      lostSec: 25 * 60,
+      pausedSec: 30 * 60,
+    });
+    expect((rounds[0]?.durationSec ?? 0) + (rounds[0]?.lostSec ?? 0)).toBe(40 * 60);
+  });
+
+  it('a violation does not count paused time in E (round shorter than the penalty)', () => {
+    // 10:00 start, paused 10:05-11:00, violation 11:10. Counted = 5 + 10 = 15 min < 25 min.
+    const { rounds } = run([
+      startEvent(t(10)),
+      { type: 'pause', at: t(10, 5) },
+      { type: 'resume', at: t(11, 0) },
+      violation(t(11, 10)),
+    ]);
+    expect(rounds[0]).toMatchObject({ durationSec: 0, lostSec: 15 * 60, pausedSec: 55 * 60 });
+  });
+
+  it('measures a late violation up to its own time even after pauses', () => {
+    // The warning ran out at 10:30, processed much later. Pause 10:10-10:20 is before it.
+    const { rounds } = run([
+      startEvent(t(10)),
+      { type: 'pause', at: t(10, 10) },
+      { type: 'resume', at: t(10, 20) },
+      violation(t(10, 30)),
+    ]);
+    expect(rounds[0]).toMatchObject({ durationSec: 0, lostSec: 20 * 60, pausedSec: 10 * 60 });
+  });
+
+  it('a clock that goes backwards never makes the paused time negative', () => {
+    const { state } = run([
+      startEvent(t(10)),
+      { type: 'pause', at: t(10, 30) },
+      { type: 'resume', at: t(10, 20) },
+    ]);
+    expect(state.pausedMs).toBe(0);
+  });
+
+  it('writes a round paused across midnight to the day it started', () => {
+    const { rounds } = run([
+      startEvent(t(23, 0)),
+      { type: 'pause', at: t(23, 30) },
+      stop(new Date(2026, 11, 19, 1, 0).getTime()),
+    ]);
+    expect(rounds[0]).toMatchObject({
+      day: '2026-12-18',
+      durationSec: 30 * 60,
+      pausedSec: 90 * 60,
+    });
   });
 });
