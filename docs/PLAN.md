@@ -265,6 +265,7 @@ interface DistractionEvent {
 
 interface ActiveState {       // tek kayıt
   phase: "idle" | "focus" | "break";
+  mode: "free" | "pomodoro";
   roundId?: string;
   startedAt?: number;
   plannedSec?: number;        // pomodoro odak ya da mola süresi

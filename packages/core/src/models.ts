@@ -35,6 +35,7 @@ export interface DistractionEvent {
 /** The single record describing what the timer is doing right now. */
 export interface ActiveState {
   phase: Phase;
+  mode: Mode;
   roundId?: string;
   startedAt?: number;
   plannedSec?: number; // pomodoro focus or break length
