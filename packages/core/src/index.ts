@@ -12,3 +12,6 @@ export type {
 } from './models';
 export type { Backup, Storage } from './storage';
 export { SECONDS_PER_MINUTE, minutesToSeconds } from './time';
+export { DAY_START_HOUR, dayKey } from './day';
+export { computePenalty, elapsedSec, idleState, reduce } from './timer';
+export type { StartEvent, StopEvent, TimerEvent, Transition, ViolationEvent } from './timer';
