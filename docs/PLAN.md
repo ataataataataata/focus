@@ -58,7 +58,7 @@ Kullanıcıyla birlikte verilen kararlar. Kod bunlarla çelişemez.
 | K31 | Senkron | **İkinci aşamada (v1.1).** v1'de veri sadece tarayıcıda. Ama bütün veri erişimi baştan tek bir `Storage` arayüzünün arkasında yazılır, böylece buluta geçiş kodun geri kalanını değiştirmez ve mevcut geçmiş taşınabilir. |
 | K32 | Test ve yayın | Her şey **yerelde** test edilir. GitHub Actions sadece testleri çalıştırır, **hiçbir şey yayınlamaz**. İlk yayın M7'nin sonunda, elle tetiklenerek yapılır. |
 | K33 | Önce v0 | Önce sadece geliştiricinin kullanacağı küçük v0 (bölüm 9). 2 hafta gerçek kullanım ve değerlendirmeden sonra v1. |
-| K34 | Çalışma düzeni | Claude Code Issue başına bir kez plan onayı alır, sonra sormadan bitirip PR bırakır. Kullanıcı ders molalarında inceler. |
+| K34 | Çalışma düzeni | Claude Code Issue başına bir kez plan onayı alır, sonra sormadan bitirip PR bırakır. Kullanıcı ders molalarında inceler. PR'ı sadece kullanıcı o mesajda açıkça "birleştir" / "merge" derse Claude Code birleştirir (bölüm 10). |
 | K35 | Aylık toplamlar | Geçmiş sayfasında aylık toplam, çalışılan gün sayısı ve günlük ortalama listesi. v0'da var. |
 | K36 | Dil ve isim | Uygulamanın adı **Focus**. Arayüz **sadece İngilizce**, dil ayarı yok. Saat 24 saatlik (`14:05`), tarih `Dec 17, 2026`, süre `3h 40m`, hafta pazartesi başlar. |
 
@@ -397,7 +397,7 @@ Firefox desteği, PWA, erişilebilirlik denetimi, boş ve hata durumları, Hakk�
 - Dal adı: `m1/timer-state-machine` gibi (`aşama/kısa-açıklama`).
 - Commit: İngilizce, conventional commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`), küçük ve tek amaçlı.
 - PR: Açıklamada ne yapıldığı, nasıl test edildiği, `Closes #12`. CI yeşil olmadan incelemeye sunulmaz.
-- **PR'ı kullanıcı inceler ve birleştirir.** Claude Code birleştirmez.
+- **PR'ı sadece kullanıcı o mesajda açıkça "birleştir" / "merge" dediğinde birleştir. Birleştirdikten sonra `main`'e geç, pull et, dalı sil ve sıradaki Issue'nun planını sun.** Aksi halde PR'ı kullanıcı inceler ve birleştirir.
 - Sürümler: v0 sonunda `v0.1.0` etiketi (yayın yok), v1'de `v1.0.0` etiketi, GitHub Release'e eklenti zip'i eklenir. `CHANGELOG.md` tutulur.
 
 ## 11. Açık sorular
