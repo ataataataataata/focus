@@ -14,6 +14,17 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
+    // K31: data access goes through the Storage interface; only DexieStorage may import Dexie.
+    files: ['apps/**/*.{ts,tsx}'],
+    ignores: ['apps/web/src/storage/DexieStorage.ts', 'apps/web/src/storage/DexieStorage.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: 'dexie', message: 'Use the Storage interface (K31).' }] },
+      ],
+    },
+  },
+  {
     // core is pure TypeScript: no DOM, no browser APIs (see CLAUDE.md)
     files: ['packages/core/**/*.ts'],
     languageOptions: { globals: {} },

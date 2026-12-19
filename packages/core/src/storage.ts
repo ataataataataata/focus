@@ -19,7 +19,13 @@ export interface Backup {
  * method for them. `wipe` is the single exception ("Delete all data").
  */
 export interface Storage {
+  /**
+   * Adds a round. Idempotent: if a record with the same `id` exists, the call does
+   * nothing and the first record is kept. A retried message (for example the extension
+   * resending its queue) or two tabs writing at once must never duplicate or overwrite.
+   */
   appendRound(round: Round): Promise<void>;
+  /** Same idempotent rule as `appendRound`, keyed by the event `id`. */
   appendEvent(event: DistractionEvent): Promise<void>;
   /** Rounds whose `startedAt` is in [fromMs, toMs), oldest first. */
   listRounds(fromMs: number, toMs: number): Promise<Round[]>;
