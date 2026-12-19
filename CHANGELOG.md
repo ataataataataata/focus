@@ -8,3 +8,4 @@ All notable changes are listed here. Format based on Keep a Changelog.
 
 - Monorepo scaffold, CI (tests only) and docs stubs.
 - Web skeleton: Vite, React, Tailwind, design tokens, self-hosted fonts, app shell with Home, History and Settings routes.
+- Core: Storage interface (K31), data model types and site config.
