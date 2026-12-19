@@ -8,7 +8,7 @@
 ## 1. Tasarım ilkeleri
 
 1. **Siyah sessizlik:** Ekranın %90'ı boş ve siyah. Göz sadece sayaca gider.
-2. **Tek vurgu:** Renkli olan tek şey GitHub yeşili (çalışma) ve kırmızı (ihlal). Geri kalan her şey gri tonları.
+2. **Üç vurgu:** Yeşil: çalışıyor. Sarı: duraklatıldı. Kırmızı: durdur / ihlal. Geri kalan her şey gri tonları.
 3. **Yorumsuz:** Arayüz konuşmaz. Etiketler, rakamlar, gerektiğinde kısa talimat. Ünlem, emoji, övgü ya da eleştiri yok (tek istisna: seri için 🔥).
 4. **Sakin hareket:** Animasyonlar sadece bir durumun değiştiğini anlatmak için var. Süs yok.
 5. **Dokunmadan anlaşılsın:** Kullanıcı sekme başlığına bakarak bile durumu bilmeli.
@@ -19,7 +19,7 @@
 
 - Kısa. Etiketler 1–3 kelime, talimatlar tek cümle.
 - **Arayüz dili İngilizce** (K36). Aşağıdaki tablonun sadece **English** sütunu kullanılır. Türkçe sütun ve çizimlerdeki Türkçe etiketler sadece anlaşılsın diye var.
-- Süre biçimi: 1 saatten azsa `42m`, fazlaysa `3h 40m`. Sayaçta `42:17` ya da `1:42:17`.
+- Süre biçimi: 1 saatten azsa `42m`, fazlaysa `3h 40m`. Sayaç her zaman `H:MM:SS`: `0:00:01`, `0:42:17`, `1:42:17`. Genişlik hiç değişmez.
 - Tarih biçimi: `Dec 17, 2026`, kısa hali `Dec 17`. Ay başlığı `December 2026`. Saat 24 saatlik: `14:05`. Hafta pazartesi başlar.
 - Cümle düzeni (sentence case): Sadece ilk kelime büyük harfle (`Today's sessions`, `Close tab`). BÜYÜK HARFLE YAZILMIŞ başlık yok.
 - Bütün metinler `apps/web/src/strings.ts` içinde toplanır, bileşenlere gömülmez.
@@ -30,11 +30,13 @@
 |---|---|---|
 | Ana buton | Başlat | Start |
 | Çalışırken | Durdur | Stop |
+| Çalışırken (duraklat) | Duraklat | Pause |
+| Duraklatılmışken | Devam | Resume |
 | Mola | Mola | Break |
 | Molayı geç | Atla | Skip |
 | Bugün | Bugün | Today |
 | Seri | 🔥 12 | 🔥 12 |
-| Eklenti yok | Koruma kapalı · Eklentiyi kur | Protection off · Install extension |
+| Eklenti yok | Koruma kapalı | Protection off |
 | Eklenti koptu | Eklenti bağlantısı yok | Extension disconnected |
 | Ders seçilmemiş | Genel | General |
 | Uyarı perdesi başlık | Dikkat dağıtıcı site | Distracting site |
@@ -84,23 +86,23 @@
 | `--accent` | `#39d353` | Çalışıyor durumu, aktif öğe, birincil buton kenarı |
 | `--danger` | `#ff4d4f` | İhlal, silinen süre, tehlikeli işlem |
 | `--warn` | `#f5a524` | Uyarı geri sayımı, "koruma kapalı" |
+| `--pause` | `#e0a000` | Duraklatıldı: sayaç (rakamlar ve iki nokta), Duraklat butonu, favicon |
 | `--heat-0` | `#161b22` | Isı haritası: 0 |
 | `--heat-1` | `#0e4429` | 1 saatten az |
 | `--heat-2` | `#006d32` | 1–2 sa |
 | `--heat-3` | `#26a641` | 2–4 sa |
 | `--heat-4` | `#39d353` | 4 saatten fazla |
 
-Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:1, `--text-2` ≈ 8:1). Yeni renk eklenirse araçla kontrol edilir.
+Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:1, `--text-2` ≈ 8:1, `--pause` ≈ 9.2:1, `--danger` ≈ 6.4:1). Bunlar testle de korunur. Yeni renk eklenirse araçla kontrol edilir.
 
 ### Tipografi
-- **Arayüz:** Inter (400, 500, 600)
-- **Rakamlar:** JetBrains Mono (200 sayaç, 400 diğer rakamlar), her zaman `font-variant-numeric: tabular-nums`. Rakamlar değişirken genişlik oynamaz.
-- Fontlar siteyle birlikte sunulur (woff2, Latin + Latin Extended).
+- **Bütün arayüz ve rakamlar: Geist** (Vercel'in resmi `geist` npm paketi, değişken font, ağırlıklar 200 sayaç, 400 / 500 / 600 diğer). Google Fonts sürümü kullanılmaz (özellikleri eksik).
+- Rakamlarda her zaman `font-variant-numeric: tabular-nums`. Geist'in varsayılan rakamları orantılıdır (1 dardır), bu yüzden bu ayar şarttır: sayaç işlerken rakamlar kaymaz. Sıfır düzdür (noktasız, çizgisiz).
+- Font siteyle birlikte sunulur (woff2), dış istek yok.
 
 | Token | Boyut / satır | Kullanım |
 |---|---|---|
-| `--fs-timer` | `clamp(88px, 17vw, 220px)` / 1, ağırlık 200, harf aralığı −0.02em | Odak ekranı sayacı |
-| `--fs-timer-home` | `clamp(56px, 9vw, 96px)` / 1, ağırlık 200 | Ana sayfa sayacı |
+| `--fs-timer` | `clamp(80px, 14vw, 224px)` / 1, ağırlık 300, harf aralığı −0.04em | Sayaç (boşta ve çalışırken aynı boyut, ekranla orantılı) |
 | `--fs-xl` | 28 / 34, 600 | Sayfa başlıkları |
 | `--fs-lg` | 20 / 28, 500 | Kart başlıkları, büyük rakamlar |
 | `--fs-md` | 15 / 22, 400 | Gövde |
@@ -119,7 +121,7 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 | `--ease` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Her şey |
 | `--t-fast` | 120 ms | Hover, basma |
 | `--t-base` | 220 ms | Panel açılma, sekme geçişi |
-| `--t-slow` | 600 ms | Odak ekranına giriş/çıkış |
+| `--t-slow` | 600 ms | Tam ekranda kontrollerin kaybolması |
 
 `prefers-reduced-motion: reduce` olunca bütün geçişler 0 ms'ye iner, solma efektleri kalkar.
 
@@ -127,9 +129,9 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 
 ## 4. Yerleşim
 
-- Masaüstü içerik genişliği en fazla **960 px**, ortalı. Odak ekranı tam ekrandır.
+- Masaüstü içerik genişliği en fazla **960 px**, ortalı.
 - Kırılma noktaları: `< 640` mobil (tek sütun), `640–1024` tablet, `> 1024` masaüstü.
-- Üst çubuk (odak ekranı hariç her sayfada): solda logo/isim, ortada `Ana sayfa · Geçmiş · Ayarlar`, sağda eklenti durumu noktası. Yükseklik 56 px, alt çizgi `--border`.
+- Üst çubuk (her sayfada, çalışırken de görünür): solda logo/isim, ortada `Ana sayfa · Geçmiş · Ayarlar`, sağda sadece `Bugün 2 sa 15 dk` ve küçük, `--muted` renkte `Protection off` (renkli nokta yok, ileride eklenti kurulum sayfasına bağlanacak). Oturum durumu için ayrı gösterge yoktur: duraklatma sadece sayacın sarı rengi ve sarı favicon ile anlaşılır.
 - Mobilde gezinme altta 3 ikonlu çubuk olur.
 - Ana sayfanın sağında v1.2'deki Çalışma Masası için **yer ayrılmaz**, ama yerleşim tek sütundan iki sütuna kolayca geçebilecek şekilde kurulur (CSS grid).
 
@@ -141,65 +143,56 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 
 ### 5.1 Ana sayfa (boşta)
 
+> Başlat'a basınca ekran **değişmez**: ayrı odak ekranı, kararma ya da solma yok. Aynı ekranda sayaç işlemeye başlar (bölüm 5.2).
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Focus             Home · History · Settings       ● connected │
+│ Focus      Home · History · Settings   Bugün 2 sa 15 dk · Koruma kapalı│
 ├──────────────────────────────────────────────────────────────┤
 │                                                              │
-│   Bugün                                             🔥 12    │
-│   3 sa 40 dk                                                 │
+│                                                              │
 │                                                              │
 │                         0:00:00                              │
-│                                                              │
-│              [ Serbest | Pomodoro ]    Ders: Genel ▾         │
 │                                                              │
 │                      ┌──────────────┐                        │
 │                      │    Başlat    │                        │
 │                      └──────────────┘                        │
 │                                                              │
-│   Bugünün turları                                            │
-│   14:00 – 15:10   Genel       1 sa 10 dk                     │
-│   11:00 – 11:25   Fizik       0 dk · instagram.com · −25 dk  │
-│   09:10 – 10:40   Matematik   1 sa 30 dk                     │
 │                                                              │
-│   Son 12 hafta                                               │
-│   ▪▪▪▪▪▪▪▪▪▪▪▪                                               │
-│   ▪▪▪▪▪▪▪▪▪▪▪▪   (7 × 12 mini ısı haritası)  Tümü →          │
-│   ▪▪▪▪▪▪▪▪▪▪▪▪                                               │
-│                                                              │
+│                                                          ⛶   │
 └──────────────────────────────────────────────────────────────┘
+   (aşağı kaydırınca: Bugünün turları, Son 12 hafta)
 ```
-- "Bugün" `--fs-sm --muted`, süre `--fs-lg` JetBrains Mono.
-- 🔥 seri sağ üstte, `--fs-sm --text-2`. Seri 0 ise gizlenir.
-- Mod seçici: iki parçalı hap, seçili parça `--surface-2` zemin ve `--text`, diğeri `--muted`.
-- Ders seçici: açılır menü. En altta "Dersleri düzenle" linki ayarlara gider.
-- **Başlat butonu:** 200 × 56 px, `--surface` zemin, 1 px `--accent` kenar, `--text` yazı. Hover'da zemin `--surface-2`. Klavye: `Enter` ya da `Space`.
-- Eklenti yoksa "● bağlı" yerine `--warn` renkli "Koruma kapalı · Eklentiyi kur" yazar.
-- **Bugünün turları:** Başlık `--fs-sm --muted`. Satırlar `--fs-sm`, saatler ve süreler JetBrains Mono, ders adının solunda 6 px ders rengi noktası. Sıfırlanan satırda alan adı ve `−25 dk` `--danger`. Satırlar arası 8 px, çizgi yok. 8'den fazla tur varsa ilk 8 gösterilir, altında `+3 tur daha` (`--muted`, tıklanınca liste açılır). Liste tıklanamaz.
+- **Ortada, dikey ve yatay ortalanmış** sadece sayaç ve altındaki butonlar. Sayaç `--fs-timer` (ekranla orantılı dev, Geist 300, `tabular-nums`, harf aralığı −0.04em, iki nokta rakamlarla aynı renkte: çalışırken `--text`, duraklatılmışken `--pause`), boşta `0:00:00`. Sayaç ve butonlardan oluşan grup, pencerenin dikey ortasında durur (masaüstünde üst çubuğun yarısı kadar yukarı kaydırılarak gerçek ekran ortasına hizalanır).
+- **Bugün** toplamı üst çubukta, menünün sağında ve eklenti durumunun solunda: etiket `--fs-sm --muted`, süre `--fs-md` `--text`. Çalışan turun o ana kadarki süresi de dahildir.
+- 🔥 seri, bugünün turları ve mini ısı haritası ilk ekranın **altında**, sayfa kaydırılınca görünür (ilk ekran sadece sayaçtır).
+- **Butonlar (hepsi aynı boyda, kutulu):** 144 × 48 px, `--surface` zemin, 1 px renkli kenar, kenar ile aynı renkte yazı, `--fs-md` 500, köşe `--radius-control`, aralarında 12 px. Hover'da zemin `--surface-2`. Renkler: Başlat ve Devam `--accent`, Duraklat `--pause`, Durdur `--danger`. Butonların içinde klavye etiketi yok: `Space` ve `Esc` sadece `title` (tooltip) ve `aria-keyshortcuts` olarak durur. Klavye: `Enter` ya da `Space`.
+- **Sağ altta küçük ⛶ düğmesi** (tam ekran, Fullscreen API). Mobilde alt gezinmenin üstünde durur.
+- (v1) Sayacın altında mod seçici (iki parçalı hap: seçili parça `--surface-2` zemin ve `--text`) ve ders seçici (açılır menü, en altta "Dersleri düzenle").
+- Eklenti yoksa: `--fs-xs`, `--muted` renkte "Protection off", renkli nokta yok. Bağlıyken (M3) ayrıca belirlenir.
+- **Bugünün turları** (kaydırınca): Başlık `--fs-sm --muted`. Satırlar `--fs-sm`, saatler ve süreler Geist `tabular-nums`, ders adının solunda 6 px ders rengi noktası. Sıfırlanan satırda alan adı ve `−25 dk` `--danger`. Satırlar arası 8 px, çizgi yok. 8'den fazla tur varsa ilk 8 gösterilir, altında `+3 tur daha` (`--muted`, tıklanınca liste açılır). Liste tıklanamaz.
 
-### 5.2 Odak ekranı (çalışıyor)
+### 5.2 Çalışırken ve duraklatılmışken (aynı ekran)
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
+│ Focus      Home · History · Settings   Bugün 3 sa 57 dk · Koruma kapalı│
+├──────────────────────────────────────────────────────────────┤
 │                                                              │
+│                         1:42:17                              │
 │                                                              │
-│                                                              │
-│                        1:42:17                               │
-│                                                              │
-│                   Matematik · Serbest                        │
-│                                                              │
-│                                                              │
-│                                                              │
-│                         Durdur                    ⛶          │
+│                [ Duraklat ]   [ Durdur ]                     │
+│                                                          ⛶   │
 └──────────────────────────────────────────────────────────────┘
 ```
-- Başlat'a basınca: Üst çubuk ve ana sayfa öğeleri `--t-slow` sürede solar, sayaç `--fs-timer-home` boyutundan `--fs-timer` boyutuna büyür. Sayfa yönlendirmesi değil, aynı sayfada durum geçişidir (`/focus` adresi korunur).
-- Sayaç `--text`, alt satır `--fs-sm --muted`.
-- **Fare 3 saniye hareketsiz kalırsa** alt satır, Durdur ve tam ekran düğmesi `--t-slow` sürede kaybolur, imleç gizlenir. Fare kıpırdayınca `--t-base` sürede geri gelir.
-- Pomodoro'da sayaç **geri** sayar ve ekranın en altında 2 px yüksekliğinde `--accent` ilerleme çizgisi olur. Serbest modda çizgi yoktur.
+- Ekran, boştaki ekranla aynıdır. Sayaç aynı yerde işler, üst çubuk görünür kalır, geçiş animasyonu yoktur.
+- **Butonlar:** boşta `[Başlat]`, çalışırken `[Duraklat] [Durdur]`, duraklatılmışken `[Devam] [Durdur]`. Birincil buton aynı yerde durur, Durdur yanında çıkar. Görünüm yukarıdaki maddede. "Durdurmak için tekrar bas" onayında Durdur'un zemini hafif kırmızı olur (`--danger` %10).
+- **Duraklatılmışken** (K2) sayaç donar ve `--pause` (sarı) olur (rakamlar ve iki nokta birlikte), sekme başlığı `⏸ 0:42:17 · Focus`. Koruma kapalıdır (mola gibi): uyarı ve ihlal yok.
+- **Durdur iki basışlıdır.** İlk basışta buton "Durdurmak için tekrar bas" olur, 3 saniye içinde ikinci basış durdurur.
+- **Klavye:** `Space` → Duraklat / Devam. `Esc` → Durdur (ilk basış onay ister, ikincisi durdurur).
+- **Tam ekran (⛶):** Sadece tam ekrandayken, **fare 3 saniye hareketsiz kalırsa** butonlar, ⛶ ve imleç `--t-slow` sürede kaybolur. Fare kıpırdayınca `--t-base` sürede geri gelir. Tam ekran dışında hiçbir şey gizlenmez.
+- Pomodoro'da (v1) sayaç **geri** sayar ve ekranın en altında 2 px yüksekliğinde `--accent` ilerleme çizgisi olur. Serbest modda çizgi yoktur.
 - İki nokta yanıp sönmez.
-- Klavye: `Space` ya da `Esc` → Durdur onayı. Tek tuşla yanlışlıkla durdurmamak için Durdur'a ilk basışta buton "Durdurmak için tekrar bas" olur, 3 saniye içinde ikinci basış durdurur.
-- `⛶` tam ekran (Fullscreen API).
 
 ### 5.3 Mola ekranı (Pomodoro)
 
@@ -209,7 +202,7 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
                      Tur 2 / 4 tamam
                          Atla
 ```
-- Odak ekranıyla aynı yerleşim. Sayaç `--text-2` (biraz sönük), "Mola" etiketi üstte `--fs-sm`.
+- Çalışırken ekranıyla (5.2) aynı yerleşim. Sayaç `--text-2` (biraz sönük), "Mola" etiketi üstte `--fs-sm`.
 - Mola bitince ekran ana sayfaya döner. Başlat butonu **ince bir nabız** (kenar opaklığı 0.4 ↔ 1, 2 saniye döngü) ile beklediğini belli eder. Reduced-motion'da nabız yok.
 
 ### 5.4 Uyarı perdesi (eklenti, dikkat dağıtıcı sitenin üstünde)
@@ -232,7 +225,7 @@ Kontrast: Bütün yazı renkleri siyah üzerinde en az 4.5:1 (`--muted` ≈ 5.3:
 └──────────────────────────────────────────────────────────────┘
 ```
 - Tam ekran, `--bg` %96 opak. Arkadaki site hafifçe seçilir ama kullanılamaz: tıklama, kaydırma ve klavye engellenir.
-- Geri sayım rakamı `--warn`, JetBrains Mono 200, 120 px.
+- Geri sayım rakamı `--warn`, Geist 200 `tabular-nums`, 120 px.
 - En altta ekran genişliğinde 2 px `--warn` çizgi, süre boyunca sağdan sola kısalır.
 - "Sekmeyi kapat" sekmeyi kapatır (`chrome.tabs.remove`).
 - **İhlal olunca:** Rakam ve çizgi `--danger` olur, içerik `--t-base` sürede değişir:
@@ -276,7 +269,7 @@ Geçmiş
 ```
 - Masaüstünde iki sütunlu ızgara, mobilde tek sütun. Her bölüm bir `--surface` kart.
 - **Isı haritası hücresi:** 11 × 11 px, 3 px boşluk, köşe 2 px. Ay adları üstte, `Pzt / Çar / Cum` solda (`--fs-xs --muted`). Hover'da hücrede 1 px `--text-2` kenar ve ipucu kutusu. Klavyeyle ok tuşlarıyla gezilebilir.
-- **Aylar (v0'da var):** Isı haritasının hemen altında, tam genişlik `--surface` kart. Her satır `--fs-md`, rakamlar JetBrains Mono ve sağa hizalı sütunlar, ay adı `--text`, diğerleri `--text-2`. İçinde bulunulan ayın satırında ay adının yanında küçük `--accent` nokta. 12'den fazla ay varsa ilk 12 gösterilir, altında `Tümünü göster`.
+- **Aylar (v0'da var):** Isı haritasının hemen altında, tam genişlik `--surface` kart. Her satır `--fs-md`, rakamlar Geist `tabular-nums` ve sağa hizalı sütunlar, ay adı `--text`, diğerleri `--text-2`. İçinde bulunulan ayın satırında ay adının yanında küçük `--accent` nokta. 12'den fazla ay varsa ilk 12 gösterilir, altında `Tümünü göster`.
 - **En verimli saatler** aynı yeşil seviyeleri kullanır (göreceli: en yüksek hücre = `--heat-4`).
 - **Çubuk grafikler:** `--heat-3` dolgu, köşe 2 px, eksen çizgisi yok, sadece taban çizgisi `--border`. Değer etiketleri çubuğun üstünde `--fs-xs`.
 - **Dikkat dağıtıcılarda** ihlal sayısı ve silinen süre `--danger`, diğerleri `--text-2`.
@@ -310,6 +303,7 @@ Gizli pencere izni: Yok  (Nasıl açılır?)
 |---|---|---|
 | Boşta | `Focus` | Gri halka |
 | Çalışıyor | `1:42:17 · Focus` | Yeşil dolu daire |
+| Duraklatıldı | `⏸ 1:42:17 · Focus` | Sarı (`--pause`) dolu daire |
 | Mola | `Break 4:12 · Focus` | Gri dolu daire |
 | Mola bitti (bekliyor) | `● Start · Focus` | Yeşil halka |
 

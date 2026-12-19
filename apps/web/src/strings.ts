@@ -13,13 +13,24 @@ export const strings = {
   },
   timer: {
     start: 'Start',
+    pause: 'Pause',
+    resume: 'Resume',
     stop: 'Stop',
     confirmStop: 'Press again to stop',
     break: 'Break',
     skip: 'Skip',
     mode: { free: 'Free', pomodoro: 'Pomodoro' },
+    fullscreen: 'Fullscreen',
+    exitFullscreen: 'Exit fullscreen',
+    saveFailed: "Couldn't save session",
+    retry: 'Retry',
     otherTab: 'Timer is open in another tab',
     useThisTab: 'Use this tab',
+  },
+  // Shortcut hints, shown as tooltips only.
+  keys: {
+    space: 'Space',
+    esc: 'Esc',
   },
   home: {
     today: 'Today',
@@ -29,7 +40,7 @@ export const strings = {
     viewAll: 'View all →',
   },
   extension: {
-    missing: 'Protection off · Install extension',
+    missing: 'Protection off',
     disconnected: 'Extension disconnected',
     connected: 'connected',
   },

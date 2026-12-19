@@ -18,6 +18,7 @@ const round = (id: string, startedAt: number, over: Partial<Round> = {}): Round 
   startedAt,
   endedAt: startedAt + 60_000,
   durationSec: 60,
+  pausedSec: 0,
   lostSec: 0,
   status: 'completed',
   profile: 'balanced',
@@ -113,13 +114,14 @@ describe('active state and settings', () => {
       mode: 'free',
       roundId: 'r1',
       startedAt: 5000,
+      pausedMs: 0,
       pomodoroIndex: 0,
       protected: true,
     };
     await storage.setActive(running);
     expect(await storage.getActive()).toEqual(running);
 
-    const idle: ActiveState = { phase: 'idle', mode: 'free', pomodoroIndex: 0 };
+    const idle: ActiveState = { phase: 'idle', mode: 'free', pausedMs: 0, pomodoroIndex: 0 };
     await storage.setActive(idle);
     expect(await storage.getActive()).toEqual(idle);
   });
@@ -153,7 +155,7 @@ describe('exportAll and wipe', () => {
   it('wipe removes everything', async () => {
     await storage.appendRound(round('a', 1000));
     await storage.appendEvent(event('e1'));
-    await storage.setActive({ phase: 'idle', mode: 'free', pomodoroIndex: 0 });
+    await storage.setActive({ phase: 'idle', mode: 'free', pausedMs: 0, pomodoroIndex: 0 });
     await storage.setSettings(settings);
 
     await storage.wipe();

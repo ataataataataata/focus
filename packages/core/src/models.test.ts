@@ -10,6 +10,7 @@ describe('data model', () => {
       | 'startedAt'
       | 'endedAt'
       | 'durationSec'
+      | 'pausedSec'
       | 'lostSec'
       | 'status'
       | 'resetDomain'
@@ -36,6 +37,7 @@ describe('data model', () => {
       startedAt: 1,
       endedAt: 61_000,
       durationSec: 60,
+      pausedSec: 0,
       lostSec: 0,
       status: 'stopped_early',
       profile: 'balanced',

@@ -26,7 +26,7 @@ Kullanıcıyla birlikte verilen kararlar. Kod bunlarla çelişemez.
 | # | Konu | Karar |
 |---|---|---|
 | K1 | Varsayılan mod | **Serbest** (kronometre: Başlat / Durdur). Pomodoro ikinci seçenek. |
-| K2 | Duraklatma | **Yok.** "Durdur" turu bitirir ve geçen süreyi kaydeder (iki modda da). |
+| K2 | Duraklatma | **Var, mola gibi** (19 Ara 2026'da değişti, eskiden "yok"tu). Çalışırken **Duraklat / Devam**. Duraklatılan süre sayılmaz, duraklatılmışken koruma kapalıdır (ihlal yok, siteler serbest). "Durdur" turu bitirir ve geçen süreyi kaydeder (duraklatılmışken de). Şimdilik Serbest modda. Pomodoro'da duraklatma M4'te kararlaştırılır. |
 | K3 | Sıkılık | **3 profil:** Hafif / **Dengeli (varsayılan)** / Sert. Profil dışında ayrı sıkılık ayarı yok. |
 | K4 | Uyarı süresi | Hafif 30 sn · **Dengeli 20 sn** · Sert 10 sn |
 | K5 | İhlal cezası | Hafif: son 10 dk silinir · **Dengeli: son 25 dk** · Sert: turun tamamı |
@@ -48,7 +48,7 @@ Kullanıcıyla birlikte verilen kararlar. Kod bunlarla çelişemez.
 | K21 | Ses | **Hiç ses yok.** |
 | K22 | Bildirimler | **Yok.** Durum sekme başlığı ve favicon'dan anlaşılır. |
 | K23 | Isı haritası rengi | **GitHub yeşili** |
-| K24 | Sayaç görünümü | **İnce ve dev** rakamlar |
+| K24 | Sayaç görünümü | **Geist, ince** (200), dev rakamlar. Bütün arayüz de Geist. Rakamlar sabit genişlikli (`tabular-nums`). |
 | K25 | Çalışma listesi | **Yok.** Sadece "dikkat dağıtıcılar" listesi var. Listede olmayan her şey serbest. |
 | K26 | Gün sınırı | **04:00** (ayar değil, sabit) |
 | K27 | Kapsam sırası | v1: site + eklenti → v1.1: hesap + senkron → v1.2: Çalışma Masası → v2: Linux uygulaması |
@@ -84,6 +84,7 @@ Kullanıcıyla birlikte verilen kararlar. Kod bunlarla çelişemez.
 ## 4. Kavramlar
 
 - **Tur:** "Başlat" ile "Durdur" (ya da Pomodoro süresinin dolması, ya da ihlal) arasındaki süre.
+- **Duraklatma:** Turun içinde sayacı durdurmak (K2). Tur açık kalır, duraklatılan süre sayılmaz, duraklatılmışken mola gibi her site serbesttir.
 - **Mola (sadece Pomodoro):** İki tur arası dinlenme. Molada her site serbesttir.
 - **Dikkat dağıtıcı:** Listedeki bir site (varsayılan liste bölüm 5.4'te).
 - **Uyarı:** Tur sırasında dikkat dağıtıcı bir sekme öne geldiğinde başlayan geri sayım.
@@ -100,7 +101,8 @@ Kullanıcıyla birlikte verilen kararlar. Kod bunlarla çelişemez.
 
 **Serbest mod (varsayılan)**
 - **Başlat:** Süre saymaya başlar, eklenti koruması devreye girer.
-- **Durdur:** Tur biter, geçen süre kaydedilir. Durdurulmuşken her site serbesttir.
+- **Duraklat / Devam (K2):** Çalışırken **Duraklat** sayacı dondurur ve korumayı kapatır (mola gibi). **Devam** kaldığı yerden sürdürür. Duraklatılan süre sayılmaz.
+- **Durdur:** Tur biter, geçen süre kaydedilir (duraklatılmışken de). Durdurulmuşken her site serbesttir.
 - Tekrar **Başlat** yeni bir tur açar. Günün toplamı, turların toplamıdır.
 - Üst süre sınırı yoktur (K6).
 
@@ -115,14 +117,19 @@ Kullanıcıyla birlikte verilen kararlar. Kod bunlarla çelişemez.
 
 ```
 idle ──start──► focus ──stop──► idle                          (kaydedilir)
-                  │
-                  ├──pomodoro süresi doldu──► break ──bitti/atla──► idle
-                  │
-                  └──violation──► idle                          (ceza uygulanır, kalan kaydedilir)
+                  │  ▲
+               pause  resume
+                  ▼  │
+                paused ──stop──► idle                         (kaydedilir)
+
+focus ──pomodoro süresi doldu──► break ──bitti/atla──► idle   (M4)
+focus ──violation──► idle                                     (ceza uygulanır, kalan kaydedilir)
+paused durumunda violation yok sayılır (koruma kapalı)
 ```
 
 **Kurallar**
-- Süre `setInterval` ile biriktirilmez. `startedAt` saklanır, geçen süre `Date.now() - startedAt` ile hesaplanır.
+- Süre `setInterval` ile biriktirilmez. `startedAt` saklanır, geçen süre `Date.now() - startedAt - pausedMs` ile hesaplanır.
+- Duraklatma da zaman damgasıyla: Duraklat `pauseStartedAt` yazar, Devam `pausedMs += şimdi − pauseStartedAt` yapar. Duraklatılmışken sayılan süre `pauseStartedAt − startedAt − pausedMs` değerinde donar. Durdur duraklatılmışken de turu kaydeder (`pausedSec` duraklatılan toplam süredir).
 - Aktif durum her değişimde IndexedDB'ye yazılır. Sayfa yenilenince ya da tarayıcı yeniden açılınca kaldığı yerden devam eder.
 - Pomodoro'da sayfa kapalıyken süre dolduysa, açılınca durum geriye dönük hesaplanır (tur tamamlandı, mola bitti mi bitmedi mi).
 - Bilgisayar uyku modundan uyanınca da aynı hesap yapılır. Serbest modda uykuda geçen süre de sayılır (K6).
@@ -133,11 +140,11 @@ idle ──start──► focus ──stop──► idle                        
 2. Eklenti o sayfanın üstüne **uyarı perdesi** çizer ve profilin uyarı süresi kadar geri sayar.
 3. Süre içinde sekme kapatılır, başka sekmeye geçilir ya da adres serbest bir siteye değişirse uyarı biter. Sonuç `closed` olarak kaydedilir, ceza yoktur.
 4. Süre dolarsa **ihlal** olur:
-   - Turda geçen süre `E`, profil cezası `P` (10 dk / 25 dk / ∞) ise silinen süre `L = min(E, P)`, kaydedilen süre `E − L`.
+   - Turda geçen süre `E` (duraklatılan süre **dahil değil**), profil cezası `P` (10 dk / 25 dk / ∞) ise silinen süre `L = min(E, P)`, kaydedilen süre `E − L`.
    - Tur `reset` durumuyla kaydedilir, `lostSec = L` ve `reason = alan adı` tutulur.
    - Sayaç boşta kalır. Perde "Tur durdu · 25:00 silindi" bilgisini gösterir, sayfayı kapatmaz.
 - Pomodoro'da ihlal olunca mola başlamaz ve tur sırası (1/4) ilerlemez.
-- Molada ve boştayken uyarı yoktur.
+- Molada, duraklatılmışken ve boştayken uyarı yoktur.
 - Aynı turda birden fazla uyarı olabilir. Her biri ayrı kaydedilir.
 
 ### 5.3 Geçmiş ve istatistikler
@@ -188,7 +195,7 @@ Ton yorumsuzdur (K15): "En iyi saatin sabah" gibi cümleler yok, sadece veri.
 // Site → Eklenti
 type SiteMsg =
   | { t: "HELLO"; v: 1 }
-  | { t: "STATE"; phase: "idle" | "focus" | "break"; roundId?: string; warnSec: number; list: string[] }
+  | { t: "STATE"; phase: "idle" | "focus" | "break"; roundId?: string; warnSec: number; list: string[] } // duraklatılmışken site "break" gibi (koruma yok) bildirir, ayrıntısı #16'da
   | { t: "PING" };
 
 // Eklenti → Site
@@ -244,7 +251,8 @@ interface Round {
   mode: "free" | "pomodoro";
   startedAt: number;          // ms epoch
   endedAt: number;
-  durationSec: number;        // sayılan süre (ceza sonrası)
+  durationSec: number;        // sayılan süre (ceza sonrası, duraklatılan süre hariç)
+  pausedSec: number;          // duraklatılan toplam süre, yoksa 0
   lostSec: number;            // ihlalde silinen, yoksa 0
   status: "completed" | "stopped_early" | "reset";
   resetDomain?: string;       // "instagram.com" | "extension"
@@ -264,10 +272,12 @@ interface DistractionEvent {
 }
 
 interface ActiveState {       // tek kayıt
-  phase: "idle" | "focus" | "break";
+  phase: "idle" | "focus" | "paused" | "break";
   mode: "free" | "pomodoro";
   roundId?: string;
   startedAt?: number;
+  pauseStartedAt?: number;    // sadece paused iken
+  pausedMs: number;           // tamamlanmış duraklatmaların toplamı (ms)
   plannedSec?: number;        // pomodoro odak ya da mola süresi
   breakKind?: "short" | "long";
   pomodoroIndex: number;      // 0..3, uzun mola için
@@ -347,7 +357,7 @@ Monorepo, TypeScript, lint, Prettier, Vitest, CI (sadece test), boş site iskele
 ✅ `pnpm dev` yerelde çalışır, `pnpm test` geçer, PR'da GitHub testleri yeşil. **Hiçbir şey yayınlanmaz.**
 
 **M1: Sayaç (Serbest mod)**
-`core`: Durum makinesi (idle/focus, ihlal geçişi dahil), testler. `web`: Ana sayfa, odak ekranı, iki basışlı Durdur, sekme başlığı ve favicon, aktif durumun kalıcılığı, çoklu sekme liderliği.
+`core`: Durum makinesi (idle/focus, ihlal geçişi dahil), testler. `web`: Ana sayfa, odak ekranı, Duraklat/Devam, iki basışlı Durdur, sekme başlığı ve favicon, aktif durumun kalıcılığı, çoklu sekme liderliği.
 ✅ Başlat/Durdur uçtan uca çalışır, her tur kaydedilir. Yenileme, tarayıcıyı kapatıp açma ve uyku sonrası süre doğru.
 
 **M2: Bugün ve geçmiş**
