@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAY_START_HOUR, dayKey } from './day';
+import { DAY_START_HOUR, dayBounds, dayKey } from './day';
 
 // Dates are built from local fields, so the tests pass in any time zone.
 const at = (y: number, month: number, d: number, h = 0, min = 0, s = 0) =>
@@ -30,5 +30,33 @@ describe('dayKey', () => {
 
   it('pads month and day', () => {
     expect(dayKey(at(2026, 1, 5, 12, 0))).toBe('2026-01-05');
+  });
+});
+
+describe('dayBounds', () => {
+  it('spans 04:00 to the next 04:00', () => {
+    const { startMs, endMs } = dayBounds(at(2026, 12, 18, 15, 0));
+    expect(startMs).toBe(at(2026, 12, 18, 4, 0));
+    expect(endMs).toBe(at(2026, 12, 19, 4, 0));
+  });
+
+  it('puts the small hours in the previous day', () => {
+    const { startMs, endMs } = dayBounds(at(2026, 12, 19, 2, 30));
+    expect(startMs).toBe(at(2026, 12, 18, 4, 0));
+    expect(endMs).toBe(at(2026, 12, 19, 4, 0));
+  });
+
+  it('includes the start and excludes the end', () => {
+    const { startMs, endMs } = dayBounds(at(2026, 12, 18, 4, 0));
+    expect(dayBounds(startMs)).toEqual({ startMs, endMs });
+    expect(dayBounds(endMs - 1)).toEqual({ startMs, endMs });
+    expect(dayBounds(endMs).startMs).toBe(endMs);
+  });
+
+  it('agrees with dayKey', () => {
+    const { startMs, endMs } = dayBounds(at(2027, 1, 1, 3, 0));
+    expect(dayKey(startMs)).toBe('2026-12-31');
+    expect(dayKey(endMs - 1)).toBe('2026-12-31');
+    expect(dayKey(endMs)).toBe('2027-01-01');
   });
 });
